@@ -325,17 +325,17 @@ Catalyst Passive (Lv1+) ──┘
 
 | Order | Spec | Agent | Status | Dependencies |
 |-------|------|-------|--------|--------------|
-| 8.1 | wave-system (Death mode 30+) | wave-system | [ ] Pending | Phase 5 |
+| 8.1 | wave-system (Death mode 30+) | wave-system | [x] Complete | Phase 5 |
 | 8.2 | lighting (Shadow casting) | lighting | [ ] Pending | rendering |
 | 8.3 | lighting (Light propagation) | lighting | [ ] Pending | 8.2 |
-| 8.4 | rendering (Bloom/vignette) | rendering | [ ] Pending | Phase 7 |
-| 8.5 | rendering (Screen shake/flash) | rendering | [ ] Pending | combat events |
-| 8.5a | rendering (VFXCoordinator) | rendering | [ ] Pending | 8.4, 8.5, particle-system |
-| 8.5b | rendering (Critical hit VFX) | rendering | [ ] Pending | 8.5a |
-| 8.6 | audio (Music streaming) | audio | [ ] Pending | None |
-| 8.7 | audio (SFX pooling) | audio | [ ] Pending | combat events |
-| 8.8 | audio (Dynamic intensity) | audio | [ ] Pending | wave-system |
-| 8.9 | ui-system (Menus polish) | ui-system | [ ] Pending | All systems |
+| 8.4 | rendering (Bloom/vignette) | rendering | [x] Complete | Phase 7 |
+| 8.5 | rendering (Screen shake/flash) | rendering | [x] Complete | combat events |
+| 8.5a | rendering (VFXCoordinator) | rendering | [x] Complete | 8.4, 8.5, particle-system |
+| 8.5b | rendering (Critical hit VFX) | rendering | [x] Complete | 8.5a |
+| 8.6 | audio (Music streaming) | audio | [x] Complete | None |
+| 8.7 | audio (SFX pooling) | audio | [x] Complete | combat events |
+| 8.8 | audio (Dynamic intensity) | audio | [x] Complete | wave-system |
+| 8.9 | ui-system (Menus polish) | ui-system | [x] Complete | All systems |
 
 **Milestone:** Complete 30-minute run with full audio/visual polish and death mode endgame
 
@@ -470,8 +470,8 @@ Catalyst Passive (Lv1+) ──┘
 ## Current Focus
 
 **Active Phase:** Phase 8 - Polish
-**Active Task:** 8.1 - Wave System (Death mode 30+)
-**Assigned Agent:** wave-system
+**Active Task:** 8.2 - Lighting (Shadow casting)
+**Assigned Agent:** lighting
 
 **Phase 0 Complete:** All 8 engine foundation systems implemented (time, pool, event, scene, viewport, camera, spatial, settings)
 **Phase 1 Complete:** All 5 foundation tasks complete (input, entity-system, rendering, animation-system, particle-system)
@@ -554,12 +554,12 @@ Update ROADMAP.md status
 - [x] Phase 6: Evolution System (8/8) ✅
 - [x] Phase 6.5: Zone & Ability Systems (7/7) ✅
 - [x] Phase 7: Characters & Meta (13/13) ✅
-- [ ] Phase 8: Polish (0/11) **NEXT**
+- [ ] Phase 8: Polish (9/11) **NEXT**
 - [ ] Phase 9: Arena System (0/21)
 - [ ] Phase 9.25: Aimed Combat (0/4) *Optional*
 - [ ] Phase 9.5: Meta Expansion (0/10)
 
-**Total:** 105/147 tasks complete (71%) + 4 optional
+**Total:** 114/147 tasks complete (78%) + 4 optional
 
 ### Parallel Tracks
 - [ ] Track A: Prototype Assets - Sunnyside World (6/8) - A.1, A.2, A.3, A.4, A.5, A.6 complete
