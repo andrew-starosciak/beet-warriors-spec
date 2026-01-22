@@ -98,7 +98,13 @@ Phase 8: Polish
 Phase 9: Arena System ◀── Content expansion: themed arenas with hazards
        │
        ▼
-Phase 9.5: Meta Expansion ◀── NEW: Bounty, Mastery, Crew systems
+Phase 9.25: Aimed Combat (Optional)
+       │
+       ▼
+Phase 9.75: Mystic Seed Powers ◀── NEW: Activate dormant infrastructure (trails, Haki, zone abilities)
+       │
+       ▼
+Phase 9.5: Meta Expansion ◀── Bounty, Mastery, Crew systems
 ```
 
 ### Evolution System Dependencies
@@ -326,8 +332,8 @@ Catalyst Passive (Lv1+) ──┘
 | Order | Spec | Agent | Status | Dependencies |
 |-------|------|-------|--------|--------------|
 | 8.1 | wave-system (Death mode 30+) | wave-system | [x] Complete | Phase 5 |
-| 8.2 | lighting (Shadow casting) | lighting | [ ] Pending | rendering |
-| 8.3 | lighting (Light propagation) | lighting | [ ] Pending | 8.2 |
+| 8.2 | lighting (Shadow casting) | lighting | [x] Complete | rendering |
+| 8.3 | lighting (Light propagation) | lighting | [x] Complete | 8.2 |
 | 8.4 | rendering (Bloom/vignette) | rendering | [x] Complete | Phase 7 |
 | 8.5 | rendering (Screen shake/flash) | rendering | [x] Complete | combat events |
 | 8.5a | rendering (VFXCoordinator) | rendering | [x] Complete | 8.4, 8.5, particle-system |
@@ -337,18 +343,38 @@ Catalyst Passive (Lv1+) ──┘
 | 8.8 | audio (Dynamic intensity) | audio | [x] Complete | wave-system |
 | 8.9 | ui-system (Menus polish) | ui-system | [x] Complete | All systems |
 
-**Milestone:** Complete 30-minute run with full audio/visual polish and death mode endgame
+**Milestone:** ✅ Complete 30-minute run with full audio/visual polish and death mode endgame
 
 ---
 
 ### Phase 9: Arena System
 **Goal:** Multiple themed arenas with spatial gameplay, flow patterns, and environmental hazards
 
+#### Phase 9.0: Game Mode Foundation
+
+| Order | Spec | Agent | Status | Dependencies |
+|-------|------|-------|--------|--------------|
+| 9.0.1 | arena-system (GameMode enum + GameModeConfig) | arena-system | [x] Complete | Phase 8 |
+| 9.0.2 | arena-system (WaveManager mode support) | wave-system | [x] Complete | 9.0.1 |
+| 9.0.3 | arena-system (GameplayScene mode params) | scene | [x] Complete | 9.0.1 |
+| 9.0.4 | arena-system (ModeSelectScene) | ui-system | [x] Complete | 9.0.1 |
+| 9.0.5 | arena-system (Scene flow update) | scene | [x] Complete | 9.0.4 |
+| 9.0.6 | arena-system (RunEndStats GameMode) | meta-system | [x] Complete | 9.0.1 |
+
+**Game Mode Design:**
+
+| Aspect | Standard Mode | Infinite Mode |
+|--------|---------------|---------------|
+| Progression | Normal time scaling (1.0x) | 1.5x time progression |
+| Bosses | Fixed at 10/20/30 min | Cycling every 10 min |
+| Death Mode | Starts at 30 min | Starts at 30 min (reached faster) |
+| Victory | None - Death Mode continues | None - survive as long as possible |
+
 #### Phase 9A: Core Arena Infrastructure
 
 | Order | Spec | Agent | Status | Dependencies |
 |-------|------|-------|--------|--------------|
-| 9.1 | arena-system (ArenaDefinition struct) | arena-system | [ ] Pending | Phase 7 |
+| 9.1 | arena-system (ArenaDefinition struct) | arena-system | [ ] Pending | 9.0 |
 | 9.2 | arena-system (3 starter arena defs) | arena-system | [ ] Pending | 9.1 |
 | 9.3 | arena-system (Background tiling) | rendering | [ ] Pending | 9.1 |
 | 9.4 | arena-system (Arena selection UI) | ui-system | [ ] Pending | 9.1, 7.11 |
@@ -388,10 +414,16 @@ Catalyst Passive (Lv1+) ──┘
 **Milestone:** 3 visually distinct arenas with sector-based spawning, flow patterns, dynamic weighting, and environmental hazards
 
 **Key Systems:**
+- **Game Modes**: Standard (normal pacing) and Infinite Survival (1.5x time, cycling bosses)
 - **9-Sector Grid**: Strategic spawn weighting based on player position (NW/N/NE/W/CENTER/E/SW/S/SE)
 - **Flow Patterns**: River (single-direction), Pincer (multi-directional), Spiral (rotating), Siege (all directions)
 - **Dynamic Spawn Weighting**: Spawns opposite to player position, punishes camping
 - **Zone Coverage Target**: 5-15% of visible screen for strategic depth
+
+**Scene Flow:**
+```
+MainMenu → CharacterSelect → ArenaSelect → ModeSelect → GameplayScene
+```
 
 ---
 
@@ -413,6 +445,77 @@ Catalyst Passive (Lv1+) ──┘
 - **Enhancement:** Armament Haki adds pierce + bonus damage
 
 **Milestone:** Optional aimed attack for priority targeting without complicating weapon system
+
+---
+
+### Phase 9.75: Mystic Seed Powers
+**Goal:** Activate dormant infrastructure to implement fruit-themed powers (trails, Haki overlays, zone-interactive abilities)
+
+**Context:** Based on unified architecture analysis (`specs/_research/unified-architecture.html`), ~85% of infrastructure already exists but is inactive. This phase activates and connects existing systems.
+
+#### Phase 9.75A: Trail & Zone Integration
+
+| Order | Spec | Agent | Status | Dependencies |
+|-------|------|-------|--------|--------------|
+| 9.75.1 | passive-system (Activate trail passives) | passive-system | [ ] Pending | 4.17, 6.5 |
+| 9.75.2 | passive-system (Fire trail passive def) | passive-system | [ ] Pending | 9.75.1 |
+| 9.75.3 | passive-system (Ice trail passive def) | passive-system | [ ] Pending | 9.75.1 |
+| 9.75.4 | bullet-system (OnHit zone spawning) | bullet-system | [ ] Pending | 3.11, 6.5 |
+| 9.75.5 | bullet-system (OnExpire zone spawning) | bullet-system | [ ] Pending | 3.11, 6.5 |
+| 9.75.6 | weapon-system (Zone-spawning weapon defs) | weapon-system | [ ] Pending | 9.75.4, 9.75.5 |
+
+**Trail System Details:**
+- Infrastructure exists: `TrailZoneType` enum, `OnPlayerMove` hook, `TrailSpawnEvent`
+- Currently all passives have `TrailZoneType: None` - need to activate
+- ZoneManager already subscribes to `TrailSpawnEvent` and spawns zones
+
+#### Phase 9.75B: Haki Overlay System
+
+| Order | Spec | Agent | Status | Dependencies |
+|-------|------|-------|--------|--------------|
+| 9.75.7 | stats-system (Pierce stat type) | stats-system | [ ] Pending | 2.1 |
+| 9.75.8 | passive-system (Haki Armament def) | passive-system | [ ] Pending | 9.75.7 |
+| 9.75.9 | passive-system (Haki Observation def) | passive-system | [ ] Pending | 4.12 |
+| 9.75.10 | bullet-system (Global pierce modifier) | bullet-system | [ ] Pending | 9.75.7 |
+| 9.75.11 | ui-system (Observation warnings) | ui-system | [ ] Pending | 9.75.9 |
+| 9.75.12 | ui-system (Spawn telegraphs) | ui-system | [ ] Pending | 9.75.11 |
+
+**Haki Details:**
+- **Armament Haki**: Global passive that adds +damage% and +pierce to ALL weapons/bullets
+- **Observation Haki**: UI enhancement passive showing spawn warnings, enemy telegraphs, dodge windows
+- Stats system already supports global modifiers via `PlayerStats.AddModifier()`
+
+#### Phase 9.75C: Zone-Interactive Abilities
+
+| Order | Spec | Agent | Status | Dependencies |
+|-------|------|-------|--------|--------------|
+| 9.75.13 | ability-system (DamageArea ability type) | ability-system | [ ] Pending | 6.5 |
+| 9.75.14 | ability-system (Zone query API) | ability-system | [ ] Pending | 9.75.13 |
+| 9.75.15 | ability-system (Flame Emperor ability) | ability-system | [ ] Pending | 9.75.14 |
+| 9.75.16 | ability-system (Ice Age ability) | ability-system | [ ] Pending | 9.75.14 |
+| 9.75.17 | ability-system (Meltdown ability) | ability-system | [ ] Pending | 9.75.14 |
+| 9.75.18 | ui-system (Zone detonation VFX) | ui-system | [ ] Pending | 9.75.15 |
+
+**Zone-Interactive Ability Examples:**
+- **Flame Emperor**: Detonate all active fire zones for burst damage
+- **Ice Age**: Freeze all enemies currently in ice zones
+- **Meltdown**: Consume player radiation stacks for massive AOE
+
+#### Phase 9.75D: Bullet Modifiers
+
+| Order | Spec | Agent | Status | Dependencies |
+|-------|------|-------|--------|--------------|
+| 9.75.19 | bullet-system (Edge bounce behavior) | bullet-system | [ ] Pending | 3.4 |
+| 9.75.20 | passive-system (Rubber Body passive) | passive-system | [ ] Pending | 9.75.19 |
+| 9.75.21 | bullet-system (Global bullet modifiers) | bullet-system | [ ] Pending | 9.75.19 |
+
+**Bullet Modifier Details:**
+- **Rubber Body**: Passive that makes ALL bullets bounce off screen edges
+- Requires new bullet behavior or flag checked in BulletManager update
+
+**Milestone:** Trail passives spawn zones on movement, Haki overlays enhance all combat, abilities interact with zone state
+
+**Architecture Note:** This phase is primarily DATA authoring (new definitions) not ENGINE work (~780 LOC total). Most infrastructure already exists in Phase 6.5.
 
 ---
 
@@ -469,9 +572,16 @@ Catalyst Passive (Lv1+) ──┘
 
 ## Current Focus
 
-**Active Phase:** Phase 8 - Polish
-**Active Task:** 8.2 - Lighting (Shadow casting)
-**Assigned Agent:** lighting
+**Active Phase:** Phase 9 - Arena System
+**Active Task:** 9.1 - ArenaDefinition struct
+**Assigned Agent:** arena-system
+**Progress:** Phase 9.0 complete (6/6), ready for Phase 9A
+
+**Phase 8 Complete (2026-01-21):**
+- All 11 Polish tasks complete including lighting (8.2/8.3)
+- GI system: 6 GPU shaders, composite blend fixed, enabled by default with Medium quality
+- Audio: Music streaming, SFX pooling, dynamic intensity
+- VFX: Bloom, vignette, screen shake, critical hit effects
 
 **Phase 0 Complete:** All 8 engine foundation systems implemented (time, pool, event, scene, viewport, camera, spatial, settings)
 **Phase 1 Complete:** All 5 foundation tasks complete (input, entity-system, rendering, animation-system, particle-system)
@@ -482,6 +592,7 @@ Catalyst Passive (Lv1+) ──┘
 **Phase 6 Complete:** All 8 evolution system tasks complete (catalyst tags, evolution recipes/trigger/weapons, announcement UI, ability link)
 **Phase 6.5 Complete:** All 7 zone & ability tasks complete (Zone class/manager/rendering, Ability class/manager, Q/E/R input, ability bar UI)
 **Phase 7 Complete:** All 13 character & meta tasks complete (4 characters, gold/PowerUps, save/load, character select, shop, death screen)
+**Phase 8 Complete:** All 11 polish tasks complete (death mode, lighting/GI, bloom/vignette, screen effects, VFX coordinator, audio streaming/pooling/intensity, menus)
 
 ---
 
@@ -554,12 +665,13 @@ Update ROADMAP.md status
 - [x] Phase 6: Evolution System (8/8) ✅
 - [x] Phase 6.5: Zone & Ability Systems (7/7) ✅
 - [x] Phase 7: Characters & Meta (13/13) ✅
-- [ ] Phase 8: Polish (9/11) **NEXT**
-- [ ] Phase 9: Arena System (0/21)
+- [x] Phase 8: Polish (11/11) ✅
+- [ ] Phase 9: Arena System (6/27) **NEXT** - Phase 9.0 Game Mode Foundation complete
 - [ ] Phase 9.25: Aimed Combat (0/4) *Optional*
+- [ ] Phase 9.75: Mystic Seed Powers (0/21) - Trail passives, Haki overlays, zone abilities
 - [ ] Phase 9.5: Meta Expansion (0/10)
 
-**Total:** 114/147 tasks complete (78%) + 4 optional
+**Total:** 122/174 tasks complete (70%) + 4 optional
 
 ### Parallel Tracks
 - [ ] Track A: Prototype Assets - Sunnyside World (6/8) - A.1, A.2, A.3, A.4, A.5, A.6 complete

@@ -2,6 +2,48 @@
 
 ## Phase 9: Arena System
 
+### Phase 9.0: Game Mode Foundation [COMPLETE]
+
+#### 9.0.1 - GameMode Enum + GameModeConfig [COMPLETE]
+- [x] Create `GameMode` enum (Standard, Infinite) in `src/BeetWarriors/Waves/GameMode.cs`
+- [x] Create `GameModeConfig` struct with:
+  - TimeMultiplier (Standard: 1.0, Infinite: 1.5)
+  - BossCycling (Standard: false, Infinite: true)
+  - BossCycleInterval (10 minutes for Infinite)
+  - DeathModeTime (30 minutes for both)
+- [x] Create static `GameModeConfigs` class with preset configurations
+
+#### 9.0.2 - WaveManager Mode Support [COMPLETE]
+- [x] Add `GameModeConfig` field to WaveManager
+- [x] Apply `TimeMultiplier` to elapsed time calculations
+- [x] Implement cycling boss spawns for Infinite mode (every 10 min)
+- [x] Ensure death mode triggers at 30 min (real time for Standard, ~20 min real for Infinite)
+
+#### 9.0.3 - GameplayScene Mode Parameters [COMPLETE]
+- [x] Modify `GameplayScene` constructor to accept `arenaId`, `gameMode`, `difficulty`
+- [x] Pass `GameModeConfig` to WaveManager on initialization
+- [x] Store selected mode for end-of-run stats
+
+#### 9.0.4 - ModeSelectScene [COMPLETE]
+- [x] Create `ModeSelectScene` class (follows CharacterSelectScene pattern)
+- [x] Display mode cards: Standard and Infinite Survival
+- [x] Show mode description and key differences
+- [x] Confirm selection proceeds to GameplayScene
+
+#### 9.0.5 - Scene Flow Update [COMPLETE]
+- [x] Update scene transitions: CharacterSelect → ModeSelect → GameplayScene
+- [x] Pass character selection through ModeSelect to GameplayScene
+- [x] Pass arena selection through ModeSelect to GameplayScene
+- [x] Add back navigation support between selection scenes
+
+#### 9.0.6 - RunEndStats GameMode Tracking [COMPLETE]
+- [x] Add `GameMode` field to `RunEndStats`
+- [x] Record selected mode when run starts
+- [x] Display mode on death screen
+- [ ] Consider separate leaderboards per mode (future - out of scope for 9.0)
+
+---
+
 ### Phase 9A: Core Arena Infrastructure
 
 #### 9.1 - ArenaDefinition Struct

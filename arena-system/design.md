@@ -9,11 +9,236 @@ This spec covers both visual theming AND spatial gameplay mechanics that make ar
 ## Key Insight
 
 "Levels" in VS-style games are **arenas**, not discrete stages:
-- Same 15-30 minute survival gameplay
-- Same boss waves at 10/20/30 minutes
-- Same death mode after 30 minutes
+- Same survival gameplay structure
+- Boss waves (timing varies by game mode)
+- Death mode for endgame challenge
 - Different visuals and optional hazards
 - **Strategic spatial gameplay** through zone control and spawn flow
+- **Multiple game modes** for different play experiences
+
+---
+
+## Part 0: Game Modes
+
+### Overview
+
+Beet Warriors supports multiple game modes that modify the pacing and structure of runs. All modes use the same arenas, enemies, and progression systems but alter timing and boss mechanics.
+
+### Game Mode Definition
+
+```csharp
+public enum GameMode
+{
+    Standard,   // Normal 30-minute run with fixed boss times
+    Infinite    // Accelerated survival with cycling bosses
+}
+
+public readonly struct GameModeConfig
+{
+    public GameMode Mode { get; init; }
+    public string Name { get; init; }
+    public string Description { get; init; }
+
+    // Time scaling
+    public float TimeMultiplier { get; init; }      // How fast game time progresses
+
+    // Boss configuration
+    public bool BossCycling { get; init; }          // Do bosses repeat after final boss?
+    public float BossCycleInterval { get; init; }   // Minutes between cycling bosses
+
+    // Death mode
+    public float DeathModeTime { get; init; }       // Game time when death mode starts
+}
+```
+
+### Mode Comparison
+
+| Aspect | Standard Mode | Infinite Survival Mode |
+|--------|---------------|------------------------|
+| Time Multiplier | 1.0x | 1.5x |
+| Boss Schedule | 10/20/30 min (fixed) | Every 10 min (cycling) |
+| Death Mode Starts | 30 min game time | 30 min game time (~20 min real) |
+| Real Time to Death Mode | ~30 minutes | ~20 minutes |
+| Victory Condition | None - survive Death Mode | None - survive as long as possible |
+| Target Audience | Standard experience | High-score chasers, replayability |
+
+### Static Configurations
+
+```csharp
+public static class GameModeConfigs
+{
+    public static readonly GameModeConfig Standard = new()
+    {
+        Mode = GameMode.Standard,
+        Name = "Standard",
+        Description = "Classic survival experience. Bosses at 10, 20, and 30 minutes.",
+        TimeMultiplier = 1.0f,
+        BossCycling = false,
+        BossCycleInterval = 0f,
+        DeathModeTime = 30f
+    };
+
+    public static readonly GameModeConfig Infinite = new()
+    {
+        Mode = GameMode.Infinite,
+        Name = "Infinite Survival",
+        Description = "Accelerated chaos. 1.5x time speed, bosses cycle every 10 minutes.",
+        TimeMultiplier = 1.5f,
+        BossCycling = true,
+        BossCycleInterval = 10f,
+        DeathModeTime = 30f  // In game time, reached at ~20 min real time
+    };
+
+    public static GameModeConfig GetConfig(GameMode mode) => mode switch
+    {
+        GameMode.Standard => Standard,
+        GameMode.Infinite => Infinite,
+        _ => Standard
+    };
+}
+```
+
+### WaveManager Integration
+
+The WaveManager applies the game mode configuration to modify spawn timing:
+
+```csharp
+public class WaveManager
+{
+    private GameModeConfig _modeConfig;
+    private float _realElapsedTime;
+
+    public float GameTime => _realElapsedTime * _modeConfig.TimeMultiplier;
+
+    public void Initialize(GameModeConfig config)
+    {
+        _modeConfig = config;
+    }
+
+    public void Update(float deltaTime)
+    {
+        _realElapsedTime += deltaTime;
+
+        // Use GameTime for all spawn calculations
+        float gameMinutes = GameTime / 60f;
+
+        // Check for boss spawns
+        if (_modeConfig.BossCycling)
+        {
+            // Cycling: spawn boss every BossCycleInterval minutes
+            int expectedBosses = (int)(gameMinutes / _modeConfig.BossCycleInterval);
+            if (expectedBosses > _bossesSpawned)
+            {
+                SpawnCyclingBoss(_bossesSpawned);
+                _bossesSpawned++;
+            }
+        }
+        else
+        {
+            // Fixed: spawn at 10, 20, 30 minutes
+            CheckFixedBossSpawns(gameMinutes);
+        }
+
+        // Death mode check
+        if (gameMinutes >= _modeConfig.DeathModeTime && !_deathModeActive)
+        {
+            ActivateDeathMode();
+        }
+    }
+}
+```
+
+---
+
+### ModeSelectScene
+
+The ModeSelectScene appears after ArenaSelect and before GameplayScene.
+
+#### Scene Flow
+
+```
+MainMenu → CharacterSelect → ArenaSelect → ModeSelect → GameplayScene
+                                              ▲
+                                              │
+                                    Select mode + difficulty
+```
+
+#### UI Layout
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                     SELECT GAME MODE                        │
+├─────────────────────────────────────────────────────────────┤
+│                                                             │
+│   ┌─────────────────────┐    ┌─────────────────────┐       │
+│   │     STANDARD        │    │  INFINITE SURVIVAL  │       │
+│   │                     │    │                     │       │
+│   │  Classic survival   │    │  Accelerated chaos  │       │
+│   │  experience         │    │  1.5x time speed    │       │
+│   │                     │    │                     │       │
+│   │  Bosses: 10/20/30m  │    │  Bosses every 10m   │       │
+│   │  Death Mode: 30m    │    │  Death Mode: ~20m   │       │
+│   │                     │    │  (real time)        │       │
+│   └─────────────────────┘    └─────────────────────┘       │
+│                                                             │
+│              [CONFIRM]        [BACK]                        │
+│                                                             │
+└─────────────────────────────────────────────────────────────┘
+```
+
+#### Implementation
+
+```csharp
+public class ModeSelectScene : Scene
+{
+    private int _selectedCharacterIndex;
+    private string _selectedArenaId;
+    private GameMode _selectedMode = GameMode.Standard;
+
+    public ModeSelectScene(Game game, int characterIndex, string arenaId)
+    {
+        _selectedCharacterIndex = characterIndex;
+        _selectedArenaId = arenaId;
+    }
+
+    private void OnConfirm()
+    {
+        var config = GameModeConfigs.GetConfig(_selectedMode);
+        var gameplayScene = new GameplayScene(
+            _game,
+            _selectedCharacterIndex,
+            _selectedArenaId,
+            config
+        );
+        _sceneManager.PushScene(gameplayScene);
+    }
+
+    private void OnBack()
+    {
+        _sceneManager.PopScene(); // Return to ArenaSelect
+    }
+}
+```
+
+---
+
+### RunEndStats Integration
+
+```csharp
+public class RunEndStats
+{
+    // Existing fields...
+    public string CharacterId { get; set; }
+    public float SurvivalTime { get; set; }
+    public int EnemiesKilled { get; set; }
+
+    // New fields for game mode
+    public GameMode GameMode { get; set; }
+    public string ArenaId { get; set; }
+    public float RealTimePlayed { get; set; }  // Actual elapsed time
+    public float GameTimePlayed { get; set; }  // Scaled game time
+}
+```
 
 ---
 
@@ -426,10 +651,13 @@ Main Menu
 Character Select (Phase 7.11)
     │
     ▼
-Arena Select (Phase 9.3)  ◀── NEW
+Arena Select (Phase 9.4)
     │
     ▼
-Gameplay Scene (with selected arena)
+Mode Select (Phase 9.0.4)  ◀── NEW
+    │
+    ▼
+Gameplay Scene (with character, arena, mode)
 ```
 
 ### Selection UI Components
@@ -448,13 +676,17 @@ Gameplay Scene (with selected arena)
 
 ### GameplayScene
 ```csharp
-public GameplayScene(Game game, int characterIndex, ArenaDefinition arena)
+public GameplayScene(Game game, int characterIndex, string arenaId, GameModeConfig modeConfig)
 {
-    _arena = arena;
-    _camera.SetWorldBounds(arena.WorldBounds);
-    _hazardManager.Initialize(arena.Hazards);
-    _sectorManager.Initialize(arena.WorldBounds);
-    _spawnZoneManager.Initialize(arena.SpawnZones);
+    _characterIndex = characterIndex;
+    _arena = ArenaDefinitions.GetArena(arenaId);
+    _modeConfig = modeConfig;
+
+    _camera.SetWorldBounds(_arena.WorldBounds);
+    _hazardManager.Initialize(_arena.Hazards);
+    _sectorManager.Initialize(_arena.WorldBounds);
+    _spawnZoneManager.Initialize(_arena.SpawnZones);
+    _waveManager.Initialize(_modeConfig);  // Apply game mode to wave spawning
 }
 ```
 
@@ -514,6 +746,10 @@ public HashSet<string> UnlockedArenas { get; set; } = new() { "garden" };
 ## File Structure
 
 ```
+src/BeetWarriors/Waves/
+├── GameMode.cs             # GameMode enum + GameModeConfig struct
+└── GameModeConfigs.cs      # Static mode configurations (or in GameMode.cs)
+
 src/BeetWarriors/Arena/
 ├── ArenaDefinition.cs      # Arena data structure
 ├── ArenaDefinitions.cs     # Static arena definitions
@@ -531,7 +767,8 @@ src/BeetWarriors/Arena/
     └── FireGeyserHazard.cs
 
 src/BeetWarriors/Scenes/
-└── ArenaSelectScene.cs     # Arena selection UI
+├── ArenaSelectScene.cs     # Arena selection UI
+└── ModeSelectScene.cs      # Game mode selection UI
 
 src/BeetWarriors/Content/Arenas/
 ├── garden.png              # Garden tileset
@@ -542,6 +779,15 @@ src/BeetWarriors/Content/Arenas/
 ---
 
 ## Acceptance Criteria
+
+### Game Mode Foundation (Phase 9.0)
+- [ ] GameMode enum with Standard and Infinite values
+- [ ] GameModeConfig struct with all timing parameters
+- [ ] WaveManager applies time multiplier correctly
+- [ ] Infinite mode cycles bosses every 10 minutes (game time)
+- [ ] ModeSelectScene displays both modes with descriptions
+- [ ] Scene flow: CharacterSelect → ArenaSelect → ModeSelect → Gameplay
+- [ ] RunEndStats tracks game mode played
 
 ### Core Arena System
 - [ ] ArenaDefinition struct with all properties

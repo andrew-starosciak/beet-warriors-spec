@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beet Warriors - Unified System Architecture</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #0a0a0f;
+            color: #e0e0e0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #fff;
+            margin-bottom: 8px;
+            font-size: 1.8rem;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 30px;
+        }
+        
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 24px;
+        }
+        
+        .tab {
+            padding: 12px 24px;
+            background: #1a1a24;
+            border: 1px solid #333;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+        
+        .tab:hover { background: #252532; }
+        .tab.active { background: #2a2a3a; border-color: #667; }
+        
+        .content {
+            background: #12121a;
+            border-radius: 16px;
+            border: 1px solid #2a2a3a;
+            padding: 24px;
+            min-height: 600px;
+        }
+        
+        .arch-diagram {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .arch-row {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .arch-box {
+            background: #1a1a24;
+            border: 2px solid #333;
+            border-radius: 12px;
+            padding: 16px;
+            min-width: 200px;
+            max-width: 280px;
+        }
+        
+        .arch-box.highlight {
+            border-color: #4ade80;
+            box-shadow: 0 0 20px rgba(74, 222, 128, 0.1);
+        }
+        
+        .arch-box.existing {
+            border-color: #3498db;
+        }
+        
+        .arch-box.new {
+            border-color: #f39c12;
+        }
+        
+        .arch-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .arch-tag {
+            font-size: 0.65rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+        
+        .arch-tag.existing { background: #3498db33; color: #3498db; }
+        .arch-tag.new { background: #f39c1233; color: #f39c12; }
+        .arch-tag.modified { background: #9b59b633; color: #9b59b6; }
+        
+        .arch-desc {
+            font-size: 0.85rem;
+            color: #888;
+            line-height: 1.5;
+        }
+        
+        .arch-list {
+            margin-top: 10px;
+            font-size: 0.8rem;
+        }
+        
+        .arch-list li {
+            margin-bottom: 4px;
+            color: #aaa;
+        }
+        
+        .connector {
+            text-align: center;
+            color: #444;
+            font-size: 1.5rem;
+        }
+        
+        .example-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .example-card {
+            background: #1a1a24;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #333;
+        }
+        
+        .example-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .example-fruit-icon {
+            font-size: 1.5rem;
+        }
+        
+        .example-section {
+            margin-bottom: 16px;
+        }
+        
+        .example-section-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .example-section-title.weapon { color: #e74c3c; }
+        .example-section-title.passive { color: #3498db; }
+        .example-section-title.ability { color: #f39c12; }
+        .example-section-title.evolved { color: #9b59b6; }
+        .example-section-title.haki { color: #ffd700; }
+        
+        .example-content {
+            background: #12121a;
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 0.85rem;
+            color: #aaa;
+            line-height: 1.5;
+        }
+        
+        .example-content code {
+            background: #2a2a3a;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #4ade80;
+            font-size: 0.8rem;
+        }
+        
+        .flow-diagram {
+            background: #0d0d14;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .flow-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin: 12px 0;
+            flex-wrap: wrap;
+        }
+        
+        .flow-box {
+            background: #1a1a24;
+            border: 2px solid #333;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+        
+        .flow-box.weapon { border-color: #e74c3c; color: #e74c3c; }
+        .flow-box.passive { border-color: #3498db; color: #3498db; }
+        .flow-box.ability { border-color: #f39c12; color: #f39c12; }
+        .flow-box.haki { border-color: #ffd700; color: #ffd700; }
+        .flow-box.bullet { border-color: #4ade80; color: #4ade80; }
+        .flow-box.effect { border-color: #9b59b6; color: #9b59b6; }
+        .flow-box.enemy { border-color: #888; color: #888; }
+        
+        .flow-arrow {
+            color: #444;
+            font-size: 1.2rem;
+        }
+        
+        .slot-display {
+            display: flex;
+            gap: 8px;
+            margin: 16px 0;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .slot {
+            width: 60px;
+            height: 60px;
+            background: #1a1a24;
+            border: 2px solid #333;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            color: #666;
+        }
+        
+        .slot.filled {
+            border-color: #4ade80;
+        }
+        
+        .slot-icon {
+            font-size: 1.4rem;
+            margin-bottom: 4px;
+        }
+        
+        .slot-label {
+            font-size: 0.6rem;
+            text-transform: uppercase;
+        }
+        
+        .section-header {
+            font-size: 1.2rem;
+            color: #fff;
+            margin: 24px 0 16px 0;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #333;
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 16px 0;
+            font-size: 0.85rem;
+        }
+        
+        .comparison-table th {
+            background: #1a1a24;
+            padding: 12px;
+            text-align: left;
+            border-bottom: 2px solid #333;
+            color: #fff;
+        }
+        
+        .comparison-table td {
+            padding: 12px;
+            border-bottom: 1px solid #222;
+            color: #aaa;
+        }
+        
+        .comparison-table tr:hover td {
+            background: #1a1a2411;
+        }
+        
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            margin-right: 4px;
+        }
+        
+        .tag.weapon { background: #e74c3c33; color: #e74c3c; }
+        .tag.passive { background: #3498db33; color: #3498db; }
+        .tag.ability { background: #f39c1233; color: #f39c12; }
+        .tag.haki { background: #ffd70033; color: #ffd700; }
+        
+        .note-box {
+            background: #1a2a1a;
+            border: 1px solid #2a4a2a;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 16px 0;
+        }
+        
+        .note-box.warning {
+            background: #2a2a1a;
+            border-color: #4a4a2a;
+        }
+        
+        .note-title {
+            color: #4ade80;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .note-box.warning .note-title {
+            color: #ffd700;
+        }
+        
+        .note-text {
+            color: #9fdfaf;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        
+        .note-box.warning .note-text {
+            color: #ddd;
+        }
+        
+        .playfield-example {
+            background: #0d0d14;
+            border-radius: 12px;
+            aspect-ratio: 16/9;
+            margin: 16px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        svg {
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Beet Warriors - Unified System Architecture</h1>
+        <p class="subtitle">How Devil Fruits integrate with your existing Weapons, Bullets, and Passives</p>
+        
+        <div class="tabs">
+            <div class="tab active" data-view="overview">🏗️ Architecture Overview</div>
+            <div class="tab" data-view="mapping">🗺️ Fruit → System Mapping</div>
+            <div class="tab" data-view="examples">📖 Concrete Examples</div>
+            <div class="tab" data-view="progression">📈 Progression Flow</div>
+            <div class="tab" data-view="hud">🖥️ HUD & Slots</div>
+            <div class="tab" data-view="combat">⚔️ Combat Flow</div>
+        </div>
+        
+        <div class="content" id="content">
+            <!-- Injected by JS -->
+        </div>
+    </div>
+    
+    <script>
+const views = {
+    overview: () => `
+        <h2 class="section-header">The Core Insight</h2>
+        <div class="note-box">
+            <div class="note-title">💡 Devil Fruits aren't a NEW system - they're a THEME for your existing systems</div>
+            <div class="note-text">
+                Each Devil Fruit is expressed through <strong>three layers</strong> you already have (or nearly have):<br><br>
+                <span class="tag weapon">WEAPON</span> The fruit's offensive expression → Fires themed bullets<br>
+                <span class="tag passive">PASSIVE</span> The fruit's body enhancement → Modifies player/bullets/movement<br>
+                <span class="tag ability">ABILITY</span> The fruit's active technique → Cooldown-based skill (NEW, but small addition)<br><br>
+                Plus <span class="tag haki">HAKI</span> as a universal overlay that enhances everything.
+            </div>
+        </div>
+        
+        <h2 class="section-header">System Architecture</h2>
+        <div class="arch-diagram">
+            <div class="arch-row">
+                <div class="arch-box existing">
+                    <div class="arch-title">
+                        🎯 Weapon System
+                        <span class="arch-tag existing">EXISTS</span>
+                    </div>
+                    <div class="arch-desc">Auto-fires bullets based on weapon definition. 6 weapon slots. Levels 1-8.</div>
+                    <ul class="arch-list">
+                        <li>Fire rate, damage, projectile count</li>
+                        <li>Bullet behavior (straight, homing, etc)</li>
+                        <li><strong>NEW:</strong> Fruit-themed weapons</li>
+                    </ul>
+                </div>
+                
+                <div class="arch-box existing">
+                    <div class="arch-title">
+                        💎 Passive System
+                        <span class="arch-tag existing">EXISTS</span>
+                    </div>
+                    <div class="arch-desc">Stat modifiers and special effects. 6 passive slots. Levels 1-5.</div>
+                    <ul class="arch-list">
+                        <li>Stat bonuses (+damage, +speed, etc)</li>
+                        <li>Special modifiers (pierce, bounce)</li>
+                        <li><strong>NEW:</strong> Fruit body enhancements</li>
+                    </ul>
+                </div>
+                
+                <div class="arch-box new">
+                    <div class="arch-title">
+                        ⚡ Ability System
+                        <span class="arch-tag new">NEW</span>
+                    </div>
+                    <div class="arch-desc">Active skills with cooldowns. 2-3 ability slots. Unlocked via evolution.</div>
+                    <ul class="arch-list">
+                        <li>Activated with hotkey (Q, E, R)</li>
+                        <li>Cooldown-based (5-30 seconds)</li>
+                        <li>Unlocked by fruit awakening</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="connector">▼ All modify ▼</div>
+            
+            <div class="arch-row">
+                <div class="arch-box existing highlight">
+                    <div class="arch-title">
+                        🔫 Bullet System
+                        <span class="arch-tag existing">EXISTS</span>
+                    </div>
+                    <div class="arch-desc">Your existing bullets! Weapons spawn them, passives modify them, abilities create special ones.</div>
+                    <ul class="arch-list">
+                        <li>Position, velocity, lifetime</li>
+                        <li>Damage, pierce, effects on hit</li>
+                        <li><strong>ENHANCED:</strong> Trail effects, return paths, zone creation</li>
+                    </ul>
+                </div>
+                
+                <div class="arch-box new">
+                    <div class="arch-title">
+                        🌀 Zone System
+                        <span class="arch-tag new">NEW (SMALL)</span>
+                    </div>
+                    <div class="arch-desc">Persistent areas with effects. Created by bullets, abilities, or movement.</div>
+                    <ul class="arch-list">
+                        <li>Fire trails, ice paths</li>
+                        <li>Room spheres, slow fields</li>
+                        <li>Duration, tick damage, status effects</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="connector">▼ Interact with ▼</div>
+            
+            <div class="arch-row">
+                <div class="arch-box existing">
+                    <div class="arch-title">
+                        👾 Enemy System
+                        <span class="arch-tag existing">EXISTS</span>
+                    </div>
+                    <div class="arch-desc">Takes damage from bullets, affected by zones, triggers fruit counters.</div>
+                </div>
+                
+                <div class="arch-box existing">
+                    <div class="arch-title">
+                        📊 Stats System
+                        <span class="arch-tag existing">EXISTS</span>
+                    </div>
+                    <div class="arch-desc">Calculates final damage, applies modifiers from passives and Haki.</div>
+                </div>
+            </div>
+        </div>
+        
+        <h2 class="section-header">What's Actually NEW vs Modified</h2>
+        <table class="comparison-table">
+            <tr>
+                <th>System</th>
+                <th>Status</th>
+                <th>Changes Needed</th>
+            </tr>
+            <tr>
+                <td>Weapon System</td>
+                <td><span class="arch-tag existing">EXISTS</span></td>
+                <td>Add new weapon definitions with fruit themes. Bullet behaviors like "snap back" or "leave trail".</td>
+            </tr>
+            <tr>
+                <td>Bullet System</td>
+                <td><span class="arch-tag modified">MODIFY</span></td>
+                <td>Add: trail spawning, return paths, zone creation on expire/hit. Mostly data-driven.</td>
+            </tr>
+            <tr>
+                <td>Passive System</td>
+                <td><span class="arch-tag existing">EXISTS</span></td>
+                <td>Add new passive definitions with fruit body effects. Movement trail spawning.</td>
+            </tr>
+            <tr>
+                <td>Zone System</td>
+                <td><span class="arch-tag new">NEW</span></td>
+                <td>~200 lines. Persistent areas with tick effects. Spawned by bullets/passives/abilities.</td>
+            </tr>
+            <tr>
+                <td>Ability System</td>
+                <td><span class="arch-tag new">NEW</span></td>
+                <td>~300 lines. Cooldown tracker, input binding, ability definitions. Simple state machine.</td>
+            </tr>
+            <tr>
+                <td>Haki Overlay</td>
+                <td><span class="arch-tag new">NEW</span></td>
+                <td>~150 lines. Global modifiers that enhance all other systems. Observation UI helpers.</td>
+            </tr>
+        </table>
+        
+        <div class="note-box warning">
+            <div class="note-title">⚠️ Key Architecture Decision</div>
+            <div class="note-text">
+                Abilities should be <strong>tied to evolved weapons</strong>, not a separate unlock track.<br><br>
+                When a weapon evolves (Lv8 + catalyst passive + treasure chest), the evolved form INCLUDES an active ability.<br>
+                This means: No separate ability progression. No additional UI complexity. Evolution IS the ability unlock.
+            </div>
+        </div>
+    `,
+    
+    mapping: () => `
+        <h2 class="section-header">Every Fruit → Three Expressions</h2>
+        <p style="color: #888; margin-bottom: 20px;">Each Devil Fruit manifests as a Weapon, a Passive, and an Ability (unlocked via evolution).</p>
+        
+        <table class="comparison-table">
+            <tr>
+                <th>Fruit</th>
+                <th><span class="tag weapon">Weapon</span> (Bullets)</th>
+                <th><span class="tag passive">Passive</span> (Body)</th>
+                <th><span class="tag ability">Ability</span> (Evolved)</th>
+            </tr>
+            <tr>
+                <td>🔥 <strong>Fire Fire</strong></td>
+                <td><strong>Fire Fist</strong> - Fireballs that leave burning ground on hit/expire</td>
+                <td><strong>Flame Body</strong> - Movement leaves fire trail (3s duration)</td>
+                <td><strong>Flame Emperor</strong> - All fire zones explode simultaneously</td>
+            </tr>
+            <tr>
+                <td>❄️ <strong>Ice Ice</strong></td>
+                <td><strong>Ice Spear</strong> - Piercing ice that freezes ground under path</td>
+                <td><strong>Frozen Aura</strong> - Movement leaves ice trail (slow zone)</td>
+                <td><strong>Ice Age</strong> - Freeze all enemies in radius for 2s</td>
+            </tr>
+            <tr>
+                <td>💥 <strong>Gum Gum</strong></td>
+                <td><strong>Gum Pistol</strong> - Bullet stretches, hits, RETURNS hitting again</td>
+                <td><strong>Rubber Body</strong> - Your bullets bounce off screen edges</td>
+                <td><strong>Gear Fourth</strong> - 5s transformation: 2x size, 3x damage, flight</td>
+            </tr>
+            <tr>
+                <td>🔵 <strong>Op Op</strong></td>
+                <td><strong>Scalpel</strong> - Short-range high-damage, creates mini Room on hit</td>
+                <td><strong>Room Field</strong> - Persistent zone around you (150px), enemies inside take DOT</td>
+                <td><strong>Shambles</strong> - Swap position with any enemy in Room</td>
+            </tr>
+            <tr>
+                <td>🕸️ <strong>String String</strong></td>
+                <td><strong>String Bullet</strong> - Bullets connected by damaging string line</td>
+                <td><strong>Parasite String</strong> - Hit enemies briefly attack other enemies</td>
+                <td><strong>Birdcage</strong> - Arena edges become damaging walls for 10s</td>
+            </tr>
+            <tr>
+                <td>🐾 <strong>Paw Paw</strong></td>
+                <td><strong>Pad Cannon</strong> - Slow powerful shots that push enemies back</td>
+                <td><strong>Paw Pads</strong> - Contact damage pushes enemies (no knockback lock)</td>
+                <td><strong>Ursus Shock</strong> - Compress + release all recent damage as AOE bomb</td>
+            </tr>
+            <tr>
+                <td>🕳️ <strong>Dark Dark</strong></td>
+                <td><strong>Dark Vortex</strong> - Bullets pull enemies toward impact point</td>
+                <td><strong>Gravity Well</strong> - Enemies near you slowly pulled inward</td>
+                <td><strong>Liberation</strong> - Release all absorbed projectiles at once</td>
+            </tr>
+            <tr>
+                <td>☁️ <strong>Gas Gas</strong></td>
+                <td><strong>Gastanets</strong> - Lob gas clouds that persist and damage</td>
+                <td><strong>Gas Form</strong> - Immune to contact damage, leave poison trail</td>
+                <td><strong>Shinokuni</strong> - All gas clouds petrify (stun) for 3s</td>
+            </tr>
+            <tr>
+                <td>☢️ <strong>Nuclear</strong></td>
+                <td><strong>Rad Bolt</strong> - Bullets apply radiation stacks (burst at 5)</td>
+                <td><strong>Fallout</strong> - Enemies that die near you irradiate neighbors</td>
+                <td><strong>Meltdown</strong> - Consume YOUR radiation for massive AOE</td>
+            </tr>
+            <tr>
+                <td>👤 <strong>Shadow</strong></td>
+                <td><strong>Brick Bat</strong> - Bullets that spawn shadow copies after 1s delay</td>
+                <td><strong>Doppelganger</strong> - Shadow follows you, repeats attacks at 50% damage</td>
+                <td><strong>Shadow Asgard</strong> - 4 shadows for 8s, copy ALL abilities</td>
+            </tr>
+            <tr>
+                <td>⏱️ <strong>Slow Slow</strong></td>
+                <td><strong>Noro Beam</strong> - Slow-moving bullets that create slow fields on hit</td>
+                <td><strong>Slow Aura</strong> - Small slow field around you (enemies at 50% speed)</td>
+                <td><strong>Time Prison</strong> - Freeze all enemies for 2s, stored damage releases</td>
+            </tr>
+        </table>
+        
+        <h2 class="section-header">Haki as Universal Overlay</h2>
+        <div class="note-box">
+            <div class="note-title">Haki works DIFFERENTLY than Fruits</div>
+            <div class="note-text">
+                Haki isn't a weapon or passive - it's a <strong>global modifier</strong> that enhances EVERYTHING you have.<br><br>
+                <span class="tag haki">OBSERVATION</span> <strong>Passive unlock:</strong> See enemy spawn warnings, attack telegraphs, and dodge windows. UI enhancement.<br><br>
+                <span class="tag haki">ARMAMENT</span> <strong>Passive unlock:</strong> All your bullets gain +25% damage and pierce 1 additional enemy.<br><br>
+                They appear in your passive slots but affect all weapons and abilities.
+            </div>
+        </div>
+        
+        <h2 class="section-header">Catalyst Passive → Evolution Recipes</h2>
+        <p style="color: #888; margin-bottom: 16px;">To get an evolved weapon (with ability), you need the matching catalyst passive.</p>
+        
+        <table class="comparison-table">
+            <tr>
+                <th>Weapon (Lv 8)</th>
+                <th>+ Catalyst Passive</th>
+                <th>= Evolved Weapon</th>
+                <th>Grants Ability</th>
+            </tr>
+            <tr>
+                <td>Fire Fist</td>
+                <td>Flame Body</td>
+                <td><strong>Flame Emperor Fist</strong></td>
+                <td>Flame Emperor (AOE detonate)</td>
+            </tr>
+            <tr>
+                <td>Gum Pistol</td>
+                <td>Rubber Body</td>
+                <td><strong>King Kong Gun</strong></td>
+                <td>Gear Fourth (transformation)</td>
+            </tr>
+            <tr>
+                <td>Scalpel</td>
+                <td>Room Field</td>
+                <td><strong>Gamma Knife</strong></td>
+                <td>Shambles (position swap)</td>
+            </tr>
+            <tr>
+                <td>Dark Vortex</td>
+                <td>Gravity Well</td>
+                <td><strong>Black Hole</strong></td>
+                <td>Liberation (projectile release)</td>
+            </tr>
+            <tr>
+                <td>Rad Bolt</td>
+                <td>Fallout</td>
+                <td><strong>Critical Mass</strong></td>
+                <td>Meltdown (self-detonate)</td>
+            </tr>
+        </table>
+    `,
+    
+    examples: () => `
+        <h2 class="section-header">Concrete Implementation Examples</h2>
+        <p style="color: #888; margin-bottom: 20px;">Here's exactly how three fruits would work in your existing codebase.</p>
+        
+        <div class="example-grid">
+            <div class="example-card">
+                <div class="example-title">
+                    <span class="example-fruit-icon">🔥</span>
+                    Fire Fire Fruit - Complete Implementation
+                </div>
+                
+                <div class="example-section">
+                    <div class="example-section-title weapon">⚔️ Weapon: Fire Fist</div>
+                    <div class="example-content">
+                        <strong>BulletBehavior:</strong> <code>Standard</code> (straight line)<br>
+                        <strong>OnHit:</strong> <code>SpawnZone("FirePatch", radius: 40, duration: 3s, dps: 8)</code><br>
+                        <strong>OnExpire:</strong> <code>SpawnZone("FirePatch", ...)</code><br><br>
+                        Bullets look like fireballs. When they hit an enemy OR reach max range, they leave burning ground behind.
+                    </div>
+                </div>
+                
+                <div class="example-section">
+                    <div class="example-section-title passive">💎 Passive: Flame Body</div>
+                    <div class="example-content">
+                        <strong>OnPlayerMove:</strong> Every 20px traveled, <code>SpawnZone("FireTrail", radius: 25, duration: 3s, dps: 5)</code><br><br>
+                        Your movement paints fire on the ground. Enemies walking through your path take damage. This is the "lane" creator.
+                    </div>
+                </div>
+                
+                <div class="example-section">
+                    <div class="example-section-title evolved">🌟 Evolved: Flame Emperor Fist</div>
+                    <div class="example-content">
+                        Combines weapon + passive. Fire Fist now leaves trails MID-FLIGHT (not just on hit).<br><br>
+                        <strong>Grants Ability:</strong> <code>FlameEmperor()</code>
+                    </div>
+                </div>
+                
+                <div class="example-section">
+                    <div class="example-section-title ability">⚡ Ability: Flame Emperor</div>
+                    <div class="example-content">
+                        <strong>Cooldown:</strong> 20s<br>
+                        <strong>Effect:</strong> All active FirePatch and FireTrail zones EXPLODE, dealing <code>50 + (zone count × 10)</code> damage to all enemies inside.<br><br>
+                        Skill: Build up many fire zones, then detonate for massive burst.
+                    </div>
+                </div>
+            </div>
+            
+            <div class="example-card">
+                <div class="example-title">
+                    <span class="example-fruit-icon">💥</span>
+                    Gum Gum Fruit - Snap Back Mechanic
+                </div>
+                
+                <div class="example-section">
+                    <div class="example-section-title weapon">⚔️ Weapon: Gum Pistol</div>
+                    <div class="example-content">
+                        <strong>BulletBehavior:</strong> <code>SnapBack</code><br>
+                        <strong>Phase 1:</strong> Bullet travels outward to max range (300px)<br>
+                        <strong>Phase 2:</strong> Bullet RETURNS to player position<br>
+                        <strong>Hits:</strong> Damages on BOTH trips<br><br>
+                        Implementation: Bullet state machine. <code>Outbound → HitMaxRange → Returning → Despawn</code>
+                    </div>
+                </div>
+                
+                <div class="example-section">
+                    <div class="example-section-title passive">💎 Passive: Rubber Body</div>
+                    <div class="example-content">
+                        <strong>Modifies ALL bullets:</strong> <code>BounceOffScreenEdge = true</code><br>
+                        <strong>Max bounces:</strong> 2<br><br>
+                        Your Fire Fists, Ice Spears, ANY weapon now bounces. Creates chaotic coverage in enclosed spaces.
+                    </div>
+                </div>
+                
+                <div class="example-section">
+                    <div class="example-section-title evolved">🌟 Evolved: King Kong Gun</div>
+                    <div class="example-content">
+                        Snap back bullets are now GIANT (3x size, 3x damage, slower).<br>
+                        Return trip pulls enemies toward player (mini gravity).<br><br>
+                        <strong>Grants Ability:</strong> <code>GearFourth()</code>
+                    </div>
+                </div>
+                
+                <div class="example-section">
+                    <div class="example-section-title ability">⚡ Ability: Gear Fourth</div>
+                    <div class="example-content">
+                        <strong>Cooldown:</strong> 45s<br>
+                        <strong>Duration:</strong> 5s<br>
+                        <strong>Effect:</strong> Transform. 2x player size, 3x damage, 1.5x speed, FLIGHT (ignore terrain).<br>
+                        <strong>Downside:</strong> After transform ends, 2s of slow (exhaustion).<br><br>
+                        Pure power window for boss phases.
+                    </div>
+                </div>
+            </div>
+            
+            <div class="example-card">
+                <div class="example-title">
+                    <span class="example-fruit-icon">☢️</span>
+                    Nuclear Fruit - Stack & Chain System
+                </div>
+                
+                <div class="example-section">
+                    <div class="example-section-title weapon">⚔️ Weapon: Rad Bolt</div>
+                    <div class="example-content">
+                        <strong>BulletBehavior:</strong> <code>Standard</code><br>
+                        <strong>OnHit:</strong> <code>ApplyRadiationStack(target, 1)</code><br>
+                        <strong>Stack system:</strong> Enemies track radiation (0-10). At 5 stacks: <code>RadiationBurst(50 damage)</code><br><br>
+                        Critical hits apply 2 stacks. Burst damage scales with stacks beyond 5.
+                    </div>
+                </div>
+                
+                <div class="example-section">
+                    <div class="example-section-title passive">💎 Passive: Fallout</div>
+                    <div class="example-content">
+                        <strong>OnEnemyDeath:</strong> If enemy had radiation, <code>SpreadRadiation(radius: 80, stacks: 2)</code> to nearby enemies.<br><br>
+                        Chain reaction! Kill one irradiated enemy → neighbors get stacks → they burst → spreads further. Nuclear domino effect.
+                    </div>
+                </div>
+                
+                <div class="example-section">
+                    <div class="example-section-title evolved">🌟 Evolved: Critical Mass</div>
+                    <div class="example-content">
+                        Rad Bolt now pierces, applying stacks to all enemies in line.<br>
+                        Radiation bursts are 2x larger radius.<br><br>
+                        <strong>Grants Ability:</strong> <code>Meltdown()</code><br>
+                        <strong>Also:</strong> Player can now accumulate radiation stacks (from being near bursts).
+                    </div>
+                </div>
+                
+                <div class="example-section">
+                    <div class="example-section-title ability">⚡ Ability: Meltdown</div>
+                    <div class="example-content">
+                        <strong>Cooldown:</strong> 30s<br>
+                        <strong>Effect:</strong> Consume all YOUR radiation stacks. Deal <code>stacks × 15</code> damage in massive AOE around player.<br>
+                        <strong>Risk/Reward:</strong> More stacks = more damage, but player takes <code>2 damage/stack</code> while irradiated.<br><br>
+                        Do you stay hot for bigger boom, or clear early for safety?
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="note-box">
+            <div class="note-title">💡 Implementation Pattern</div>
+            <div class="note-text">
+                Notice how everything flows through your EXISTING bullet system:<br><br>
+                • Weapons define bullet behavior + <code>OnHit</code>/<code>OnExpire</code> hooks<br>
+                • Passives modify bullets globally OR spawn zones on movement<br>
+                • Abilities are just special bullet/zone spawns with cooldowns<br><br>
+                The new code is mostly DATA (definitions) not ENGINE (systems).
+            </div>
+        </div>
+    `,
+    
+    progression: () => `
+        <h2 class="section-header">Player Progression Through a Run</h2>
+        
+        <div class="flow-diagram">
+            <h3 style="text-align: center; color: #fff; margin-bottom: 16px;">Level-Up Choice Flow</h3>
+            
+            <div class="flow-row">
+                <div class="flow-box" style="border-color: #4ade80; color: #4ade80;">LEVEL UP!</div>
+            </div>
+            
+            <div class="flow-row">
+                <span class="flow-arrow">↓</span>
+            </div>
+            
+            <div class="flow-row">
+                <div class="flow-box weapon">New Weapon</div>
+                <span style="color: #444;">or</span>
+                <div class="flow-box weapon">Upgrade Weapon</div>
+                <span style="color: #444;">or</span>
+                <div class="flow-box passive">New Passive</div>
+                <span style="color: #444;">or</span>
+                <div class="flow-box passive">Upgrade Passive</div>
+            </div>
+            
+            <div class="flow-row">
+                <span class="flow-arrow">↓</span>
+            </div>
+            
+            <div class="flow-row" style="color: #888; font-size: 0.85rem;">
+                Cards show 3-4 options weighted by synergy with current build
+            </div>
+        </div>
+        
+        <h2 class="section-header">Example Run Progression</h2>
+        
+        <table class="comparison-table">
+            <tr>
+                <th>Time</th>
+                <th>Event</th>
+                <th>Player State</th>
+            </tr>
+            <tr>
+                <td>0:00</td>
+                <td>Start with <span class="tag weapon">Fire Fist Lv1</span></td>
+                <td>Basic fireball, no passive effects</td>
+            </tr>
+            <tr>
+                <td>0:45</td>
+                <td>Level 2 → Choose <span class="tag passive">Flame Body Lv1</span></td>
+                <td>Movement now leaves fire trails!</td>
+            </tr>
+            <tr>
+                <td>1:30</td>
+                <td>Level 3 → Upgrade <span class="tag weapon">Fire Fist Lv2</span></td>
+                <td>+1 projectile (2 fireballs)</td>
+            </tr>
+            <tr>
+                <td>2:30</td>
+                <td>Level 4 → Choose <span class="tag passive">Observation Haki</span></td>
+                <td>Can see enemy spawn warnings</td>
+            </tr>
+            <tr>
+                <td>3:30</td>
+                <td>Level 5 → Choose <span class="tag weapon">Gum Pistol Lv1</span></td>
+                <td>Second weapon! Snap-back bullets</td>
+            </tr>
+            <tr>
+                <td>5:00</td>
+                <td>Level 7 → Upgrade <span class="tag passive">Flame Body Lv2</span></td>
+                <td>Fire trails last longer, deal more damage</td>
+            </tr>
+            <tr>
+                <td>7:00</td>
+                <td>Level 10 → <span class="tag weapon">Fire Fist Lv5</span></td>
+                <td>4 fireballs, larger fire patches</td>
+            </tr>
+            <tr style="background: #1a2a1a;">
+                <td>10:00</td>
+                <td>🎁 <strong>BOSS 1 → Treasure Chest</strong></td>
+                <td>Fire Fist Lv8 + Flame Body = <span class="tag ability">EVOLUTION!</span></td>
+            </tr>
+            <tr>
+                <td>10:01</td>
+                <td>Evolution: <strong>Flame Emperor Fist</strong></td>
+                <td>Trails mid-flight + <span class="tag ability">Flame Emperor</span> ability unlocked!</td>
+            </tr>
+            <tr>
+                <td>10:30</td>
+                <td>First ability use</td>
+                <td>Press Q → All fire zones EXPLODE → 800 damage burst!</td>
+            </tr>
+        </table>
+        
+        <h2 class="section-header">Skill Expression Moments</h2>
+        
+        <div class="example-grid">
+            <div class="example-card">
+                <div class="example-title">🎯 Early Game (0-5m)</div>
+                <div class="example-content">
+                    <strong>Skill:</strong> Learning your fruit's rhythm<br><br>
+                    • Where do fire patches spawn?<br>
+                    • How does snap-back timing work?<br>
+                    • When should I kite through my own trails?<br><br>
+                    <em>Low pressure, high learning</em>
+                </div>
+            </div>
+            
+            <div class="example-card">
+                <div class="example-title">⚔️ Mid Game (5-15m)</div>
+                <div class="example-content">
+                    <strong>Skill:</strong> Combining fruits effectively<br><br>
+                    • Fire trails + Gum bounce = fire everywhere<br>
+                    • Room zone + String grid = teleport traps<br>
+                    • Nuclear + Dark gravity = irradiate clusters<br><br>
+                    <em>Synergy discovery phase</em>
+                </div>
+            </div>
+            
+            <div class="example-card">
+                <div class="example-title">🔥 Late Game (15-25m)</div>
+                <div class="example-content">
+                    <strong>Skill:</strong> Ability timing and cooldown management<br><br>
+                    • Save Flame Emperor for elite clusters<br>
+                    • Shambles to escape charger packs<br>
+                    • Meltdown for boss burst phases<br><br>
+                    <em>Mastery execution phase</em>
+                </div>
+            </div>
+            
+            <div class="example-card">
+                <div class="example-title">💀 Death Mode (25m+)</div>
+                <div class="example-content">
+                    <strong>Skill:</strong> Perfect rotation under pressure<br><br>
+                    • Every ability on cooldown constantly<br>
+                    • Movement optimization through own zones<br>
+                    • Split-second Shambles escapes<br><br>
+                    <em>Pure execution survival</em>
+                </div>
+            </div>
+        </div>
+    `,
+    
+    hud: () => `
+        <h2 class="section-header">HUD Layout with Abilities</h2>
+        
+        <div class="playfield-example">
+            <svg viewBox="0 0 1920 1080">
+                <!-- Background -->
+                <rect x="0" y="0" width="1920" height="1080" fill="#0a0a12"/>
+                
+                <!-- Game area representation -->
+                <rect x="100" y="100" width="1720" height="780" fill="#0d0d14" rx="8"/>
+                
+                <!-- Player -->
+                <circle cx="960" cy="490" r="24" fill="#64c8ff"/>
+                <circle cx="960" cy="490" r="100" fill="#3498db" opacity="0.1"/>
+                <text x="960" y="540" text-anchor="middle" fill="#3498db" font-size="14">ROOM</text>
+                
+                <!-- Some enemies -->
+                <circle cx="700" cy="400" r="12" fill="#4caf50"/>
+                <circle cx="750" cy="450" r="12" fill="#4caf50"/>
+                <circle cx="680" cy="480" r="12" fill="#4caf50"/>
+                <circle cx="1200" cy="350" r="14" fill="#ff9800"/>
+                
+                <!-- Fire trail -->
+                <path d="M960,490 L800,490 L700,550 L600,530" fill="none" stroke="#ff5722" stroke-width="30" opacity="0.3" stroke-linecap="round"/>
+                
+                <!-- TOP LEFT: Passive Slots -->
+                <rect x="20" y="20" width="320" height="70" fill="#12121a" rx="8"/>
+                <text x="30" y="45" fill="#888" font-size="12">PASSIVES</text>
+                
+                <rect x="30" y="55" width="45" height="45" fill="#1a1a24" stroke="#3498db" stroke-width="2" rx="6"/>
+                <text x="52" y="82" text-anchor="middle" fill="#3498db" font-size="20">🔥</text>
+                <text x="52" y="115" text-anchor="middle" fill="#888" font-size="9">Flame Body</text>
+                
+                <rect x="85" y="55" width="45" height="45" fill="#1a1a24" stroke="#ffd700" stroke-width="2" rx="6"/>
+                <text x="107" y="82" text-anchor="middle" fill="#ffd700" font-size="20">👁️</text>
+                <text x="107" y="115" text-anchor="middle" fill="#888" font-size="9">Obs. Haki</text>
+                
+                <rect x="140" y="55" width="45" height="45" fill="#1a1a24" stroke="#333" stroke-width="2" rx="6"/>
+                <rect x="195" y="55" width="45" height="45" fill="#1a1a24" stroke="#333" stroke-width="2" rx="6"/>
+                <rect x="250" y="55" width="45" height="45" fill="#1a1a24" stroke="#333" stroke-width="2" rx="6"/>
+                <rect x="305" y="55" width="45" height="45" fill="#1a1a24" stroke="#333" stroke-width="2" rx="6"/>
+                
+                <!-- TOP RIGHT: Timer & Kills -->
+                <text x="1850" y="40" text-anchor="end" fill="#fff" font-size="28" font-family="monospace">12:34</text>
+                <text x="1850" y="70" text-anchor="end" fill="#888" font-size="16">Kills: 847</text>
+                
+                <!-- BOTTOM LEFT: HP/XP -->
+                <rect x="20" y="980" width="400" height="80" fill="#12121a" rx="8"/>
+                
+                <!-- HP Bar -->
+                <rect x="30" y="995" width="380" height="20" fill="#1a1a24" rx="4"/>
+                <rect x="30" y="995" width="285" height="20" fill="#4caf50" rx="4"/>
+                <text x="220" y="1010" text-anchor="middle" fill="#fff" font-size="12">75 / 100</text>
+                
+                <!-- XP Bar -->
+                <rect x="30" y="1025" width="380" height="14" fill="#1a1a24" rx="3"/>
+                <rect x="30" y="1025" width="228" height="14" fill="#3498db" rx="3"/>
+                <text x="420" y="1038" fill="#fff" font-size="14">Lv. 15</text>
+                
+                <!-- BOTTOM CENTER: Weapon Slots -->
+                <rect x="660" y="960" width="600" height="100" fill="#12121a" rx="8"/>
+                <text x="960" y="985" text-anchor="middle" fill="#888" font-size="12">WEAPONS</text>
+                
+                <!-- Weapon 1: Evolved! -->
+                <rect x="680" y="1000" width="80" height="50" fill="#1a1a24" stroke="#9b59b6" stroke-width="3" rx="6"/>
+                <text x="720" y="1030" text-anchor="middle" fill="#9b59b6" font-size="22">🔥</text>
+                <text x="720" y="1060" text-anchor="middle" fill="#9b59b6" font-size="8">EMPEROR</text>
+                <circle cx="750" cy="1005" r="8" fill="#9b59b6"/>
+                <text x="750" y="1009" text-anchor="middle" fill="#fff" font-size="10">★</text>
+                
+                <!-- Weapon 2 -->
+                <rect x="770" y="1000" width="80" height="50" fill="#1a1a24" stroke="#e74c3c" stroke-width="2" rx="6"/>
+                <text x="810" y="1030" text-anchor="middle" fill="#e74c3c" font-size="22">💥</text>
+                <text x="810" y="1060" text-anchor="middle" fill="#888" font-size="8">Gum Lv5</text>
+                
+                <!-- Weapon 3 -->
+                <rect x="860" y="1000" width="80" height="50" fill="#1a1a24" stroke="#e74c3c" stroke-width="2" rx="6"/>
+                <text x="900" y="1030" text-anchor="middle" fill="#e74c3c" font-size="22">🔵</text>
+                <text x="900" y="1060" text-anchor="middle" fill="#888" font-size="8">Scalpel Lv3</text>
+                
+                <!-- Empty slots -->
+                <rect x="950" y="1000" width="80" height="50" fill="#1a1a24" stroke="#333" stroke-width="2" rx="6"/>
+                <rect x="1040" y="1000" width="80" height="50" fill="#1a1a24" stroke="#333" stroke-width="2" rx="6"/>
+                <rect x="1130" y="1000" width="80" height="50" fill="#1a1a24" stroke="#333" stroke-width="2" rx="6"/>
+                
+                <!-- BOTTOM RIGHT: Ability Slots (NEW!) -->
+                <rect x="1500" y="960" width="400" height="100" fill="#12121a" rx="8"/>
+                <text x="1700" y="985" text-anchor="middle" fill="#f39c12" font-size="12">ABILITIES</text>
+                
+                <!-- Ability 1: Ready -->
+                <rect x="1520" y="1000" width="70" height="50" fill="#1a1a24" stroke="#f39c12" stroke-width="2" rx="6"/>
+                <text x="1555" y="1030" text-anchor="middle" fill="#f39c12" font-size="18">🌋</text>
+                <rect x="1520" y="1050" width="70" height="4" fill="#4ade80" rx="2"/>
+                <text x="1555" y="1068" text-anchor="middle" fill="#4ade80" font-size="10">Q READY</text>
+                
+                <!-- Ability 2: On Cooldown -->
+                <rect x="1600" y="1000" width="70" height="50" fill="#1a1a24" stroke="#444" stroke-width="2" rx="6"/>
+                <text x="1635" y="1030" text-anchor="middle" fill="#666" font-size="18">⚡</text>
+                <rect x="1600" y="1050" width="70" height="4" fill="#333" rx="2"/>
+                <rect x="1600" y="1050" width="28" height="4" fill="#f39c12" rx="2"/>
+                <text x="1635" y="1068" text-anchor="middle" fill="#888" font-size="10">E 12s</text>
+                
+                <!-- Ability 3: Locked -->
+                <rect x="1680" y="1000" width="70" height="50" fill="#1a1a24" stroke="#222" stroke-width="2" rx="6"/>
+                <text x="1715" y="1030" text-anchor="middle" fill="#333" font-size="18">🔒</text>
+                <text x="1715" y="1060" text-anchor="middle" fill="#444" font-size="9">R</text>
+                
+                <!-- Observation Haki warning -->
+                <circle cx="400" cy="200" r="40" fill="none" stroke="#ffd700" stroke-width="2" stroke-dasharray="5 5" opacity="0.8"/>
+                <text x="400" y="205" text-anchor="middle" fill="#ffd700" font-size="14">⚠️</text>
+                <text x="400" y="160" text-anchor="middle" fill="#ffd700" font-size="11">SPAWN 1.2s</text>
+            </svg>
+        </div>
+        
+        <div class="note-box">
+            <div class="note-title">HUD Changes Summary</div>
+            <div class="note-text">
+                <strong>Existing (no change):</strong> HP bar, XP bar, Level, Timer, Kills, Passive slots, Weapon slots<br><br>
+                <strong>Modified:</strong> Evolved weapons show ★ indicator and purple border<br><br>
+                <strong>New:</strong> Ability bar (bottom right) - 3 slots max, shows cooldowns, hotkey labels (Q/E/R)<br><br>
+                <strong>New:</strong> Observation Haki warnings appear in game world (spawn indicators, telegraphs)
+            </div>
+        </div>
+    `,
+    
+    combat: () => `
+        <h2 class="section-header">Complete Combat Flow</h2>
+        <p style="color: #888; margin-bottom: 20px;">How damage actually flows through all systems in a single frame.</p>
+        
+        <div class="flow-diagram">
+            <div class="flow-row">
+                <div class="flow-box weapon">Weapon<br><small>Fire Fist Lv5</small></div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-box bullet">Spawn Bullet<br><small>fireball</small></div>
+            </div>
+            
+            <div class="flow-row">
+                <span class="flow-arrow">↓</span>
+            </div>
+            
+            <div class="flow-row">
+                <div class="flow-box passive">Passives Apply<br><small>+Rubber Body: bounce=true</small><br><small>+Armament: damage×1.25</small></div>
+            </div>
+            
+            <div class="flow-row">
+                <span class="flow-arrow">↓</span>
+            </div>
+            
+            <div class="flow-row">
+                <div class="flow-box bullet">Bullet Travels<br><small>checks collision each frame</small></div>
+            </div>
+            
+            <div class="flow-row">
+                <span class="flow-arrow">↓</span>
+            </div>
+            
+            <div class="flow-row">
+                <div class="flow-box enemy">Hit Enemy<br><small>swarmer</small></div>
+            </div>
+            
+            <div class="flow-row">
+                <span class="flow-arrow">↓</span>
+            </div>
+            
+            <div class="flow-row">
+                <div class="flow-box" style="border-color: #4ade80; color: #4ade80;">
+                    Damage Calc<br>
+                    <small>base(25) × weapon(1.5) × armament(1.25) = 47</small>
+                </div>
+            </div>
+            
+            <div class="flow-row">
+                <span class="flow-arrow">↓</span>
+            </div>
+            
+            <div class="flow-row">
+                <div class="flow-box effect">OnHit Effects</div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-box effect">SpawnZone("FirePatch")</div>
+            </div>
+            
+            <div class="flow-row">
+                <span class="flow-arrow">↓</span>
+            </div>
+            
+            <div class="flow-row">
+                <div class="flow-box bullet">Bullet Continues<br><small>(if pierce > 0)</small></div>
+                <span style="color: #444;">or</span>
+                <div class="flow-box bullet">Bullet Despawns<br><small>(if pierce = 0)</small></div>
+            </div>
+        </div>
+        
+        <h2 class="section-header">Zone Tick Flow (Every 0.25s)</h2>
+        
+        <div class="flow-diagram">
+            <div class="flow-row">
+                <div class="flow-box effect">Active Zones<br><small>12 FirePatches, 8 FireTrails</small></div>
+            </div>
+            
+            <div class="flow-row">
+                <span class="flow-arrow">↓</span>
+            </div>
+            
+            <div class="flow-row">
+                <div class="flow-box enemy">For Each Enemy</div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-box" style="border-color: #888; color: #888;">Check Zone Overlap</div>
+            </div>
+            
+            <div class="flow-row">
+                <span class="flow-arrow">↓</span>
+            </div>
+            
+            <div class="flow-row">
+                <div class="flow-box effect">Apply Zone Effects<br><small>damage, slow, radiation, etc.</small></div>
+            </div>
+        </div>
+        
+        <h2 class="section-header">Ability Activation Flow</h2>
+        
+        <div class="flow-diagram">
+            <div class="flow-row">
+                <div class="flow-box" style="border-color: #fff; color: #fff;">Player Presses Q</div>
+            </div>
+            
+            <div class="flow-row">
+                <span class="flow-arrow">↓</span>
+            </div>
+            
+            <div class="flow-row">
+                <div class="flow-box ability">Ability System<br><small>FlameEmperor</small></div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-box" style="border-color: #888; color: #888;">Check Cooldown<br><small>ready? → execute</small></div>
+            </div>
+            
+            <div class="flow-row">
+                <span class="flow-arrow">↓</span>
+            </div>
+            
+            <div class="flow-row">
+                <div class="flow-box effect">Query All Fire Zones</div>
+                <span class="flow-arrow">→</span>
+                <div class="flow-box effect">For Each Zone<br><small>→ SpawnExplosion(zone.pos)</small></div>
+            </div>
+            
+            <div class="flow-row">
+                <span class="flow-arrow">↓</span>
+            </div>
+            
+            <div class="flow-row">
+                <div class="flow-box enemy">Damage All Enemies<br><small>in explosion radius</small></div>
+            </div>
+            
+            <div class="flow-row">
+                <span class="flow-arrow">↓</span>
+            </div>
+            
+            <div class="flow-row">
+                <div class="flow-box ability">Start Cooldown<br><small>20 seconds</small></div>
+            </div>
+        </div>
+        
+        <div class="note-box">
+            <div class="note-title">💡 Key Implementation Insight</div>
+            <div class="note-text">
+                The combat flow is almost entirely <strong>data-driven</strong>:<br><br>
+                • Weapons define: bullet behavior, OnHit hooks, OnExpire hooks<br>
+                • Passives define: bullet modifiers, movement hooks, stat bonuses<br>
+                • Zones define: tick rate, effect per tick, duration<br>
+                • Abilities define: cooldown, effect function, resource cost<br><br>
+                Your existing BulletManager, StatsSystem, and collision detection handle the actual work. The "Devil Fruit" flavor is purely in the definitions.
+            </div>
+        </div>
+        
+        <h2 class="section-header">Putting It All Together: 1 Second of Gameplay</h2>
+        
+        <table class="comparison-table">
+            <tr>
+                <th>Frame</th>
+                <th>System</th>
+                <th>Event</th>
+            </tr>
+            <tr>
+                <td>0</td>
+                <td>Input</td>
+                <td>Player moves right, presses Q</td>
+            </tr>
+            <tr>
+                <td>0</td>
+                <td>Ability</td>
+                <td>Flame Emperor activates → 12 fire zones explode</td>
+            </tr>
+            <tr>
+                <td>0</td>
+                <td>Damage</td>
+                <td>8 enemies hit for 50-120 damage each</td>
+            </tr>
+            <tr>
+                <td>1-10</td>
+                <td>Passive</td>
+                <td>Flame Body spawns fire trail as player moves</td>
+            </tr>
+            <tr>
+                <td>15</td>
+                <td>Weapon</td>
+                <td>Fire Fist auto-fires 4 fireballs toward nearest enemy</td>
+            </tr>
+            <tr>
+                <td>15</td>
+                <td>Passive</td>
+                <td>Rubber Body applies: bullets will bounce</td>
+            </tr>
+            <tr>
+                <td>15</td>
+                <td>Passive</td>
+                <td>Armament Haki applies: +25% damage, +1 pierce</td>
+            </tr>
+            <tr>
+                <td>20</td>
+                <td>Bullet</td>
+                <td>Fireball 1 hits enemy → 47 damage → spawns FirePatch</td>
+            </tr>
+            <tr>
+                <td>20</td>
+                <td>Bullet</td>
+                <td>Fireball 1 pierces → continues traveling</td>
+            </tr>
+            <tr>
+                <td>25</td>
+                <td>Zone</td>
+                <td>Zone tick → 3 enemies in fire zones take 5 DPS each</td>
+            </tr>
+            <tr>
+                <td>30</td>
+                <td>Weapon</td>
+                <td>Gum Pistol fires snap-back bullet</td>
+            </tr>
+            <tr>
+                <td>35</td>
+                <td>Bullet</td>
+                <td>Fireball 2 hits screen edge → bounces (Rubber Body)</td>
+            </tr>
+            <tr>
+                <td>45</td>
+                <td>Bullet</td>
+                <td>Gum bullet reaches max range → begins return trip</td>
+            </tr>
+            <tr>
+                <td>50</td>
+                <td>Zone</td>
+                <td>Zone tick → 5 enemies in fire zones take damage</td>
+            </tr>
+            <tr>
+                <td>55</td>
+                <td>Bullet</td>
+                <td>Gum bullet return hits 2 enemies (pierce from Armament)</td>
+            </tr>
+            <tr>
+                <td>60</td>
+                <td>All</td>
+                <td>Frame 60 complete. 14 enemies damaged this second.</td>
+            </tr>
+        </table>
+    `
+};
+
+function render(viewName) {
+    document.getElementById('content').innerHTML = views[viewName]();
+}
+
+document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        render(tab.dataset.view);
+    });
+});
+
+render('overview');
+    </script>
+</body>
+</html>

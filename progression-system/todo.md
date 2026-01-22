@@ -68,6 +68,26 @@
   - Updates HUD with XP progress via `SetXPProgress()`
   - Handles pause/resume for level-up flow
 
+## Bug Fixes
+
+### BUG-P1: Power Up State Reset (Items Disappear) [COMPLETE]
+**Root Cause**: `LevelUpOverlay.ConfirmCardSelection()` calls `ScreenManager.LoadScreen(_gameplayScene, ...)` which reinitializes the scene, creating new EntityManager with fresh Player that only has starter weapon.
+
+**Solution**: Remove `LoadScreen` calls - just call `Resume()`. Also replace reflection-based Player access with direct property access.
+
+- [x] Fix `ConfirmCardSelection()` - remove `LoadScreen()` call, keep only `Resume()`
+- [x] Fix `UseSkip()` - remove `LoadScreen()` call, keep only `Resume()`
+- [x] Refactor `ApplyUpgrade()` to use `_gameplayScene.Player` instead of reflection
+- [x] Refactor `GenerateUpgradeOptions()` to use direct Player access
+- [x] Build verified - 0 errors, 0 warnings
+
+**Completed**: 2026-01-21
+
+**Files**:
+- `src/BeetWarriors/Scenes/Overlays/LevelUpOverlay.cs` - Remove LoadScreen calls, fix ApplyUpgrade
+
+---
+
 ## Remaining Work
 
 None - Phase 4.8-4.11 complete. Ready for Phase 7 meta system integration to grant initial charges.

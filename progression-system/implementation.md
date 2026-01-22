@@ -19,6 +19,13 @@ This document tracks implementation progress for the Progression System.
 | 4.9 | Reroll System | **Complete** |
 | 4.10 | Banish System | **Complete** |
 | 4.11 | Skip +20% XP | **Complete** |
+| BUG-P1 | Power Up State Reset | **Complete** |
+
+## Playbooks
+
+| Playbook | Status | Date |
+|----------|--------|------|
+| 2026-01-21_bug-p1-powerup-state-reset | [x] Complete | 2026-01-21 |
 
 ## Completed Work
 
