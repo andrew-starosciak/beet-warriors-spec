@@ -1,8 +1,8 @@
 # Arena System - Implementation Progress
 
-## Status: Phase 9.0 Complete
+## Status: Phase 9B Complete
 
-**Last Updated**: 2026-01-21
+**Last Updated**: 2026-01-22
 
 ## Overview
 
@@ -95,18 +95,18 @@ The arena system provides multiple themed play spaces for Beet Warriors. Phase 9
 - [x] 9.0.6 RunEndStats GameMode tracking
 
 ### Phase 9A: Core Arena Infrastructure
-- [ ] 9.1 ArenaDefinition struct
-- [ ] 9.2 3 starter arena definitions
-- [ ] 9.3 Background tiling
-- [ ] 9.4 Arena selection UI
+- [x] 9.1 ArenaDefinition struct
+- [x] 9.2 3 starter arena definitions
+- [x] 9.3 Background tiling
+- [x] 9.4 Arena selection UI
 
 ### Phase 9B: Spatial Gameplay Systems
-- [ ] 9.5 Map dimensions config
-- [ ] 9.6 SectorManager (9 sectors)
-- [ ] 9.7 SpawnZoneManager (edge/corner)
-- [ ] 9.8 Dynamic spawn weighting
-- [ ] 9.9 FlowPatternManager
-- [ ] 9.10 Flow pattern implementation
+- [x] 9.5 Map dimensions config
+- [x] 9.6 SectorManager (9 sectors)
+- [x] 9.7 SpawnZoneManager (edge/corner)
+- [x] 9.8 Dynamic spawn weighting
+- [x] 9.9 FlowPatternManager
+- [x] 9.10 Flow pattern implementation
 
 ### Phase 9C: Environmental Hazards
 - [ ] 9.11 HazardDefinition base
@@ -127,31 +127,45 @@ The arena system provides multiple themed play spaces for Beet Warriors. Phase 9
 
 ## File Structure
 
-### Implemented (Phase 9.0)
+### Implemented (Phase 9.0 + 9A)
 
 ```
 src/BeetWarriors/Waves/
 ├── GameMode.cs             # GameMode enum + GameModeConfig + GameModeConfigs
 
+src/BeetWarriors/Arena/
+├── ArenaDefinition.cs      # ArenaDefinition struct + supporting types
+└── ArenaDefinitions.cs     # 3 starter arenas (Garden, Root Cellar, Compost Heap)
+
 src/BeetWarriors/Scenes/
+├── ArenaSelectScene.cs     # Arena selection UI
 ├── ModeSelectScene.cs      # Game mode selection UI
-├── CharacterSelectScene.cs # (modified - transitions to ModeSelect)
+├── CharacterSelectScene.cs # (modified - transitions to ArenaSelect)
 └── GameplayScene.cs        # (modified - accepts mode config)
+
+src/BeetWarriors/UI/
+└── ArenaCard.cs            # Arena card UI component
+
+src/BeetWarriors/Rendering/
+└── RenderSystem.cs         # (modified - DrawArenaBackground method)
 
 src/BeetWarriors/Stats/
 └── RunEndStats.cs          # (modified - GameMode + ArenaId fields)
 ```
 
-### Planned (Phase 9A+)
+### Implemented (Phase 9B)
 
 ```
 src/BeetWarriors/Arena/
-├── ArenaDefinition.cs
-├── ArenaDefinitions.cs
-├── ArenaManager.cs
-├── SectorManager.cs
-├── SpawnZoneManager.cs
-├── FlowPatternManager.cs
+├── SectorManager.cs        # 9-sector grid system for player position tracking
+├── SpawnZoneManager.cs     # Edge/corner spawn zone geometry
+├── FlowPatternManager.cs   # Flow pattern selection and spawn positioning
+```
+
+### Planned (Phase 9C+)
+
+```
+src/BeetWarriors/Arena/
 └── Hazards/
     ├── HazardDefinition.cs
     ├── HazardManager.cs
@@ -159,9 +173,6 @@ src/BeetWarriors/Arena/
     ├── ToxicPuddleHazard.cs
     ├── RegenZoneHazard.cs
     └── WallHazard.cs
-
-src/BeetWarriors/Scenes/
-└── ArenaSelectScene.cs
 
 src/BeetWarriors/Content/Arenas/
 ├── garden.png
@@ -184,11 +195,127 @@ src/BeetWarriors/Content/Arenas/
 
 ---
 
+## Phase 9A: Core Arena Infrastructure - COMPLETE
+
+**Completed**: 2026-01-22
+
+### 9.1 ArenaDefinition Struct - COMPLETE
+- [x] `ArenaDefinition` readonly struct with identity, spatial, visuals, spawn, hazards, unlock properties
+- [x] `SpawnZoneConfig` struct with edge depth, corner radius, spawn distances
+- [x] `FlowPattern` enum (River, Pincer, Spiral, Siege, Cluster)
+- [x] `SpawnTableOverride` struct for enemy spawn weight modifiers
+- [x] `ArenaUnlockCondition` struct with condition types and factory methods
+
+**File**: `src/BeetWarriors/Arena/ArenaDefinition.cs`
+
+### 9.2 Three Starter Arena Definitions - COMPLETE
+- [x] **The Garden**: 2000×3000, white ambient, no hazards, all patterns, always unlocked
+- [x] **The Root Cellar**: 1800×2800, 80% brightness, slow puddles, +20% tanks/-20% ranged, unlock: 15 min survived
+- [x] **The Compost Heap**: 2200×3200, greenish tint, toxic+regen zones, +30% swarmers, unlock: 10000 kills
+- [x] Static API: `GetArena()`, `GetAll()`, `GetUnlocked()`, `IsUnlocked()`, `GetUnlockProgress()`
+
+**File**: `src/BeetWarriors/Arena/ArenaDefinitions.cs`
+
+### 9.3 Background Tiling - COMPLETE
+- [x] `DrawArenaBackground()` method added to RenderSystem
+- [x] Camera culling - only draws visible tiles
+- [x] Tile alignment to boundaries
+- [x] Arena bounds clamping
+- [x] Ambient color tinting per arena
+- [x] Uses `SamplerState.PointWrap` for pixel-perfect tiling
+
+**File**: `src/BeetWarriors/Rendering/RenderSystem.cs` (modified)
+
+### 9.4 Arena Selection UI - COMPLETE
+- [x] `ArenaSelectScene` class following CharacterSelectScene pattern
+- [x] `ArenaCard` UI component with preview, name, dimensions, hazards, patterns
+- [x] Locked arena overlay with unlock requirement text
+- [x] Selection pulse/glow effect
+- [x] Input: Left/Right or A/D navigate, Enter confirm, Escape back
+- [x] Scene flow updated: CharacterSelect → ArenaSelect → ModeSelect → GameplayScene
+
+**Files**:
+- `src/BeetWarriors/Scenes/ArenaSelectScene.cs`
+- `src/BeetWarriors/UI/ArenaCard.cs`
+- `src/BeetWarriors/Scenes/CharacterSelectScene.cs` (modified)
+
+**Scene Flow**: MainMenu → CharacterSelect → ArenaSelect → ModeSelect → GameplayScene
+
+---
+
+## Phase 9B: Spatial Gameplay Systems - COMPLETE
+
+**Completed**: 2026-01-22
+
+### 9.5 Map Dimensions Config - COMPLETE
+- [x] GameplayScene passes arena's WorldBounds to Camera2D.SetWorldBounds()
+- [x] SpawnBoundsManager.Initialize() receives arena bounds
+- [x] Spawn systems respect arena-specific boundaries
+
+**File**: `src/BeetWarriors/Scenes/GameplayScene.cs` (modified)
+
+### 9.6 SectorManager - 9 Sectors - COMPLETE
+- [x] `Sector` enum: NW, N, NE, W, Center, E, SW, S, SE
+- [x] `SectorManager` class with arena bounds initialization
+- [x] `GetPlayerSector(Vector2 position)` determines player's current sector
+- [x] `IsCornerSector(Sector)` / `IsEdgeSector(Sector)` / `IsCenterSector(Sector)`
+- [x] `GetOppositeSectors(Sector)` for dynamic spawn weighting
+- [x] `GetAdjacentSectors(Sector)` for neighborhood queries
+- [x] `GetSectorBounds(Sector)` / `GetSectorCenter(Sector)` for geometry
+
+**File**: `src/BeetWarriors/Arena/SectorManager.cs`
+
+### 9.7 SpawnZoneManager - Edge/Corner Zones - COMPLETE
+- [x] `SpawnZone` enum: North, South, East, West, NW, NE, SW, SE
+- [x] `SpawnZoneManager` class with SpawnZoneConfig integration
+- [x] `GetZoneBounds(SpawnZone)` returns zone Rectangle
+- [x] `GetRandomPositionInZone(SpawnZone)` / `GetRandomPositionsInZone(SpawnZone, count)`
+- [x] `GetEdgeZones()` / `GetCornerZones()` for zone iteration
+- [x] `GetZoneFromDirection(Vector2)` maps direction to zone
+- [x] `GetOppositeZone(SpawnZone)` for spawn weighting
+- [x] Factory method `FromArena(ArenaDefinition)`
+
+**File**: `src/BeetWarriors/Arena/SpawnZoneManager.cs`
+
+### 9.8 Dynamic Spawn Weighting - COMPLETE
+- [x] `SpawnWeight` struct with North, South, East, West, Corners fields
+- [x] `Normalized()` method ensures weights sum to 1.0
+- [x] `CalculateSpawnWeights(Vector2 playerPosition, Rectangle worldBounds)` static method
+- [x] Biases spawns opposite to player position
+- [x] Maintains minimum 0.1f weights for all directions
+- [x] Increases corner weight (0.2→0.5) when player camps in corners
+
+**File**: `src/BeetWarriors/Waves/WaveManager.cs` (modified)
+
+### 9.9 FlowPatternManager - COMPLETE
+- [x] `FlowPatternManager` class with pattern tracking
+- [x] `CurrentPattern` property for active flow pattern
+- [x] `Initialize(FlowPattern[]?)` respects arena's AllowedPatterns
+- [x] `Update(float deltaTime, float gameTime)` for automatic pattern switching
+- [x] `SelectNextPattern(float gameTime)` with time-based weighted selection:
+  - 0-2 min: River only (tutorial)
+  - 2-5 min: River, Cluster
+  - 5-10 min: Add Pincer
+  - 10-20 min: Add Spiral
+  - 20+ min: All patterns including Siege
+
+**File**: `src/BeetWarriors/Arena/FlowPatternManager.cs`
+
+### 9.10 Flow Pattern Implementations - COMPLETE
+- [x] `GetPatternSpawnPositions(FlowPattern, count, playerPosition, worldBounds)`
+- [x] **River**: Single-direction stream from one edge
+- [x] **Pincer**: 2-3 direction convergence (opposing edges)
+- [x] **Spiral**: Rotating spawn point around perimeter
+- [x] **Siege**: Even distribution from all edges + corners
+- [x] **Cluster**: Tight group spawn in one location
+
+**File**: `src/BeetWarriors/Arena/FlowPatternManager.cs`
+
+---
+
 ## Next Steps
 
-1. Begin Phase 9A: Core Arena Infrastructure
-2. Create ArenaDefinition struct (9.1)
-3. Define 3 starter arenas (9.2)
-4. Implement background tiling (9.3)
-5. Build ArenaSelectScene UI (9.4)
-6. Insert ArenaSelect into scene flow: CharacterSelect -> ArenaSelect -> ModeSelect -> Gameplay
+1. Begin Phase 9C: Environmental Hazards
+2. Create HazardDefinition base class (9.11)
+3. Implement HazardManager (9.12)
+4. Add hazard types: SlowPuddle, ToxicPool, RegenZone, Wall (9.13-9.16)

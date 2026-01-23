@@ -277,6 +277,7 @@ Feature specs live in this `specs/` directory:
 | `weapon-system/` | Weapons, upgrades, evolutions |
 | `passive-system/` | Passive items, stat bonuses, evolution catalysts |
 | `bullet-system/` | Projectile pooling and collision |
+| `consumable-system/` | Single-use items, hotbar, activation hotkeys |
 
 ### Progression & Meta
 | Spec | Description |
@@ -290,6 +291,18 @@ Feature specs live in this `specs/` directory:
 | Spec | Description |
 |------|-------------|
 | `wave-system/` | Enemy spawning and difficulty scaling |
+
+### Arena & Navigation
+| Spec | Description |
+|------|-------------|
+| `arena-system/` | Themed arenas, sectors, hazards, spawn zones |
+| `minimap-system/` | HUD minimap, enemy density, hazard markers |
+
+### Hub & Menus
+| Spec | Description |
+|------|-------------|
+| `menu-system/` | Harvest progression, Gardens, Farmhands |
+| `greenhouse-scene/` | Explorable 2D hub for meta-progression |
 
 ### Persistence
 | Spec | Description |

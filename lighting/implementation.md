@@ -2,8 +2,8 @@
 
 ## Overview
 - **Spec**: specs/lighting/design.md
-- **Status**: GPU Shaders VERIFIED WORKING - GI enabled by default - Frame Timing Fixed
-- **Progress**: 10/12 playbooks complete (all GPU passes implemented, composite fixed, frame timing fixed)
+- **Status**: Phase 1-3 GI Fruit Effects COMPLETE - All advanced lighting features working
+- **Progress**: Phase 1 (Shadow Tinting, GPU Flickering, AO Tinting), Phase 2 (Distortion), Phase 3 (Light Absorption, AO Patterns, Shadow Bending) all complete
 
 ## Playbooks
 
@@ -250,6 +250,69 @@ Controls:
 - **Up/Down**: Adjust radius
 - **Mouse**: Position light
 
+## Phase 1-3 GI Fruit Effects (2026-01-22)
+
+### Phase 1: Foundation Effects - COMPLETE
+- **Shadow Tinting**: Per-light shadow colors (fire=orange, ice=blue, conqueror=red)
+  - Added `ShadowTints[16]` array to LightAccum.fx
+  - `ShadowTintColor` field on Light struct
+- **GPU Flickering**: Consistent fire effects at all quality levels
+  - Added `LightFlickerParams[16]` and `Time` uniform to LightAccum.fx
+  - `FlickerAmount`, `FlickerSpeed`, `FlickerSeed` on Light struct
+- **AO Tinting**: Colored ambient occlusion (ice=blue, gas=purple)
+  - Added `AOTintColor`, `AOTintStrength` uniforms to AO.fx
+
+### Phase 2: Distortion System - COMPLETE
+- Created `Distortion.fx` shader with HeatShimmer, GravityLens, TimeFreeze techniques
+- Created `DistortionSource.cs` with `IDistortionEmitter` interface
+- Integrated into GISystem with `RegisterDistortionSource()` and `RenderDistortionPass()`
+
+### Phase 3: Advanced Effects - COMPLETE
+- **Light Absorption (Anti-Light)**: Subtractive lights for Dark/Shadow fruits
+  - Added `LightBlendMode` enum (Additive, Subtractive) to Light struct
+  - Modified `CalculateLight()` in LightAccum.fx for negative contribution
+  - Created `DarkVortex`, `ShadowZone`, `AbyssalDarkness` profiles
+- **AO Patterns**: Grid, Web, Cracks overlays for Op/String fruits
+  - Added `AOPatternMode` enum (None, Grid, Web, Cracks) to GISettings
+  - Implemented `GridPattern()`, `WebPattern()`, `CrackPattern()` in AO.fx
+  - Created `ConfigureOpRoom()`, `ConfigureStringCage()`, `ConfigureImpactCracks()` helpers
+- **Shadow Bending**: Shadows curve toward focal point for Conqueror's Haki
+  - Added `ShadowBendPoint`, `ShadowBendStrength`, `ShadowBendRadius` to GISettings
+  - Implemented `CalculateShadowBend()` in LightAccum.fx
+  - Created `ActivateConquerorsHaki()`, `ActivateDarkGravity()` helpers
+
+### Emissive Rendering - COMPLETE
+- Fire/ice/electric projectiles now bypass GI darkening
+- Added `IsEmissive` property to Light struct
+- `DrawEmissiveBullets()` renders with additive blending AFTER CompositeGI
+
+### Critical Architecture Fix (2026-01-22)
+**Problem**: Console commands worked in GITestGame but not in main game.
+**Cause**: `RenderSystem.CompositeGI()` was checking `LightingProfile` instead of `GISettings`.
+**Solution**: Changed RenderSystem to use `GISystem.Settings` as single source of truth.
+
+```csharp
+// Before (broken): Checked LightingProfile
+if (_giSystem.AOBuffer != null && _lightingManager?.CurrentProfile?.AOIntensity > 0)
+
+// After (fixed): Uses GISettings directly
+var giSettings = _giSystem.Settings;
+if (_giSystem.AOBuffer != null && giSettings.EnableAO)
+```
+
+### Console Commands Added
+- `gi pattern <grid|web|cracks>` - Set AO pattern
+- `gi oproom` - Op fruit Room grid pattern
+- `gi stringcage` - String fruit web pattern
+- `gi haki [intensity]` - Conqueror's Haki shadow bend
+- `gi shadowbend <x> <y> <strength>` - Manual shadow bending
+- `gi antilight` - Spawn anti-light at player
+- `gi vortex` - Spawn dark vortex with anti-light
+- `gi test pattern` - Debug pattern with max settings
+
+### GITestGame Controls Added
+- **R** - Cycle AO patterns (None → Grid → Web → Cracks)
+
 ## Next Steps
 
 1. ~~Execute `playbook/2026-01-20_gpu-shadow-pass.md`~~ - **Complete**
@@ -258,5 +321,5 @@ Controls:
 4. ~~Execute `playbook/2026-01-20_gpu-volumetric-pass.md`~~ - **Complete**
 5. ~~Fix CompositeGI blend state (black screen bug)~~ - **Complete (2026-01-21)**
 6. ~~Verify full GI pipeline in main game~~ - **Complete (GI enabled by default)**
-7. Create entity integration playbook - Add player light, shadow casters (future enhancement)
-8. Create quality validation playbook - Test all presets (future enhancement)
+7. ~~Phase 1-3 GI Fruit Effects~~ - **Complete (2026-01-22)**
+8. Phase 4: Polish (Shadow Freezing, Particle Integration, Event Horizon) - Future enhancement

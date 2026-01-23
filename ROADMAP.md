@@ -124,7 +124,7 @@ Phase 9.25: Aimed Combat (Optional) ◀── Haki Strike precision targeting
 Track A: Prototype Assets ──────────────────▶ Boss sprites, character portraits
 Track B: Data-Driven Content ✅ Complete
 Track C: LDtk Tilemap ✅ Complete
-Track D: Development Tooling ──────────────▶ Perf overlay, spawn viz, balance logging
+Track D: Development Tooling ──────────────▶ Perf overlay, spawn viz, balance logging, replay
 ```
 
 ### Evolution System Dependencies
@@ -183,8 +183,16 @@ Catalyst Passive (Lv1+) ──┘
 | 2.4 | ui-system (HUD framework) | ui-system | [x] Complete | rendering |
 | 2.5 | ui-system (HP/XP bars) | ui-system | [x] Complete | stats-system, 2.4 |
 | 2.6 | ui-system (Damage numbers) | ui-system | [x] Complete | stats-system, 2.4 |
+| 2.7 | ui-system (Run timer display) | ui-system | [ ] Pending | 2.4 |
+| 2.8 | stats-system (Shield/Armor stat) | stats-system | [ ] Pending | 2.3 |
+| 2.9 | ui-system (Shield bar) | ui-system | [ ] Pending | 2.8, 2.5 |
 
 **Milestone:** ✅ Player has visible HP bar, stats can be modified, damage numbers display
+
+**2.7-2.9 Task Details:**
+- **2.7 Run Timer Display**: MM:SS format in top-center HUD, color changes at boss times (10/20/30 min), pulses yellow at 9:30/19:30/29:30 warning
+- **2.8 Shield/Armor Stat**: Secondary health pool absorbed before HP, new `Shield` stat type, damage formula: `Shield -= damage; if (damage > 0) HP -= remaining`
+- **2.9 Shield Bar**: Blue bar rendered below HP bar, same width scaling, depletes before HP bar
 
 ---
 
@@ -211,7 +219,7 @@ Catalyst Passive (Lv1+) ──┘
 ---
 
 ### Phase 4: Progression Loop
-**Goal:** XP, leveling, upgrades, passive items, reroll/banish/skip
+**Goal:** XP, leveling, upgrades, passive items, reroll/banish/skip, consumables
 
 | Order | Spec | Agent | Status | Dependencies |
 |-------|------|-------|--------|--------------|
@@ -232,8 +240,18 @@ Catalyst Passive (Lv1+) ──┘
 | 4.15 | ui-system (Passive slot display) | ui-system | [x] Complete | passive-system |
 | 4.16 | weapon-system (Level 1-8 scaling) | weapon-system | [x] Complete | progression-system |
 | 4.17 | passive-system (OnMove hook) | passive-system | [x] Complete | 4.14 |
+| 4.18 | consumable-system (Consumable definitions) | consumable-system | [ ] Pending | pickup-system |
+| 4.19 | consumable-system (3 consumable slots) | consumable-system | [ ] Pending | 4.18 |
+| 4.20 | ui-system (Consumable hotbar) | ui-system | [ ] Pending | 4.19 |
+| 4.21 | input (Consumable hotkeys 1/2/3) | input | [ ] Pending | 4.20 |
 
 **Milestone:** ✅ Kill -> XP orbs -> level up -> choose weapon/passive with reroll/banish/skip -> stats visibly change
+
+**4.18-4.21 Consumable System Details:**
+- **4.18 Consumable Definitions**: Single-use items (Health Potion, Speed Boost, Damage Buff, Invincibility, XP Magnet)
+- **4.19 Consumable Slots**: 3 slots for consumables, separate from weapon/passive slots
+- **4.20 Consumable Hotbar**: Bottom-center UI showing 3 slots with icons, quantity, cooldown overlay
+- **4.21 Consumable Hotkeys**: Keys 1/2/3 activate consumables, gamepad: D-pad left/up/right
 
 ---
 
@@ -273,6 +291,11 @@ Catalyst Passive (Lv1+) ──┘
 | 5.16 | entity-system (Phaser type) | entity-system | [x] Complete | 5.4 |
 | 5.17 | entity-system (Exploder type) | entity-system | [x] Complete | 5.4 |
 | 5.18 | entity-system (Shield Bearer type) | entity-system | [x] Complete | 5.4 |
+| 5.19 | ui-system (Wave/threat indicator) | ui-system | [ ] Pending | 5.3 |
+| 5.20 | ui-system (Enemy counter) | ui-system | [ ] Pending | 5.1 |
+| 5.21 | ui-system (Boss healthbar) | ui-system | [ ] Pending | 5.10 |
+| 5.22 | entity-system (Elite modifiers) | entity-system | [ ] Pending | 5.9 |
+| 5.23 | rendering (Corpse persistence) | rendering | [ ] Pending | 3.1 |
 
 **Milestone:** 9 enemy types (4 base + 5 specialist), elites at 7 min, bosses at 10/20/30 min dropping treasure chests
 
@@ -285,6 +308,13 @@ Catalyst Passive (Lv1+) ──┘
 - [x] XP orbs magnetize toward player
 - [x] Player-enemy collision deals damage
 - [x] Player invincibility after taking damage
+
+**5.19-5.23 Task Details:**
+- **5.19 Wave/Threat Indicator**: Visual indicator showing current wave intensity (calm/building/intense/boss), color-coded threat level
+- **5.20 Enemy Counter**: Active enemy count in HUD corner, updates in real-time
+- **5.21 Boss Healthbar**: Large horizontal HP bar at top of screen when boss is active, shows boss name
+- **5.22 Elite Modifiers**: Prefix system for elites - "Fast", "Armored", "Vampiric", "Explosive" applied randomly
+- **5.23 Corpse Persistence**: Enemy corpses fade over 2-5 seconds, max 100 corpses on screen, oldest removed first
 
 ---
 
@@ -318,8 +348,14 @@ Catalyst Passive (Lv1+) ──┘
 | 6.5.5 | ability-system (AbilityManager) | ability-system | [x] Complete | 6.5.4 |
 | 6.5.6 | ability-system (Input Q/E/R) | input | [x] Complete | 6.5.5 |
 | 6.5.7 | ui-system (Ability bar) | ui-system | [x] Complete | 6.5.5 |
+| 6.5.8 | ui-system (AOE range preview) | ui-system | [ ] Pending | 6.5.7 |
+| 6.5.9 | ui-system (Ability cooldown bar) | ui-system | [ ] Pending | 6.5.7 |
 
 **Milestone:** ✅ Fire patch zones spawn from trail passives, abilities activate on Q/E/R keypress
+
+**6.5.8-6.5.9 Task Details:**
+- **6.5.8 AOE Range Preview**: Semi-transparent circle showing ability range when hovering/holding ability key
+- **6.5.9 Ability Cooldown Bar**: Radial cooldown overlay on ability icons, sweeping animation
 
 ---
 
@@ -347,7 +383,7 @@ Catalyst Passive (Lv1+) ──┘
 ---
 
 ### Phase 8: Polish
-**Goal:** Audio/visual polish, death mode, complete game loop
+**Goal:** Audio/visual polish, death mode, complete game loop, overlay system
 
 | Order | Spec | Agent | Status | Dependencies |
 |-------|------|-------|--------|--------------|
@@ -361,14 +397,27 @@ Catalyst Passive (Lv1+) ──┘
 | 8.6 | audio (Music streaming) | audio | [x] Complete | None |
 | 8.7 | audio (SFX pooling) | audio | [x] Complete | combat events |
 | 8.8 | audio (Dynamic intensity) | audio | [x] Complete | wave-system |
-| 8.9 | ui-system (Menus polish) | ui-system | [x] Complete | All systems |
+| 8.9a | ui-system (OverlayManager) | ui-system | [ ] Pending | 2.4 |
+| 8.9b | ui-system (PauseOverlay) | ui-system | [ ] Pending | 8.9a |
+| 8.9c | ui-system (ChestRewardOverlay) | ui-system | [ ] Pending | 8.9a, 5.12 |
+| 8.9d | ui-system (DeathOverlay refactor) | ui-system | [ ] Pending | 8.9a, 7.13 |
+| 8.9e | ui-system (LevelUpOverlay refactor) | ui-system | [ ] Pending | 8.9a, 4.6 |
+| 8.9f | ui-system (SettingsOverlay) | ui-system | [ ] Pending | 8.9a, settings-system |
 
 **Milestone:** ✅ Complete 30-minute run with full audio/visual polish and death mode endgame
+
+**8.9 Overlay System Details:**
+- **8.9a OverlayManager**: Centralized overlay stack management, handles input blocking, transition animations
+- **8.9b PauseOverlay**: Resume, Settings, Quit buttons; darkened background; ESC toggle
+- **8.9c ChestRewardOverlay**: Shows chest contents with item icons, rarity glow, accept button
+- **8.9d DeathOverlay Refactor**: Migrate existing death screen to overlay system
+- **8.9e LevelUpOverlay Refactor**: Migrate existing level-up UI to overlay system
+- **8.9f SettingsOverlay**: Audio, video, gameplay settings accessible from pause menu
 
 ---
 
 ### Phase 9: Arena System
-**Goal:** Multiple themed arenas with spatial gameplay, flow patterns, and environmental hazards
+**Goal:** Multiple themed arenas with spatial gameplay, flow patterns, environmental hazards, and minimap
 
 #### Phase 9.0: Game Mode Foundation
 
@@ -410,6 +459,29 @@ Catalyst Passive (Lv1+) ──┘
 | 9.9 | arena-system (FlowPatternManager) | wave-system | [x] Complete | 9.7 |
 | 9.10 | arena-system (River/Pincer/Spiral/Siege patterns) | wave-system | [x] Complete | 9.9 |
 
+#### Phase 9.2.5: Minimap System
+
+| Order | Spec | Agent | Status | Dependencies |
+|-------|------|-------|--------|--------------|
+| 9.2.5.1 | minimap-system (MinimapManager) | minimap-system | [ ] Pending | 9.6 |
+| 9.2.5.2 | minimap-system (Minimap rendering) | rendering | [ ] Pending | 9.2.5.1 |
+| 9.2.5.3 | minimap-system (Player icon) | minimap-system | [ ] Pending | 9.2.5.2 |
+| 9.2.5.4 | minimap-system (Terrain overlay) | minimap-system | [ ] Pending | 9.2.5.2, 9.1 |
+| 9.2.5.5 | minimap-system (Enemy density heatmap) | minimap-system | [ ] Pending | 9.2.5.2, 5.1 |
+| 9.2.5.6 | minimap-system (Hazard markers) | minimap-system | [ ] Pending | 9.2.5.2, 9.12 |
+| 9.2.5.7 | minimap-system (Boss marker) | minimap-system | [ ] Pending | 9.2.5.2, 5.10 |
+| 9.2.5.8 | minimap-system (Compass/direction indicators) | minimap-system | [ ] Pending | 9.2.5.2 |
+
+**Minimap System Details:**
+- **9.2.5.1 MinimapManager**: Singleton managing minimap state, scale, position (corner HUD)
+- **9.2.5.2 Minimap Rendering**: RenderTarget2D for minimap, scaled world view, configurable size
+- **9.2.5.3 Player Icon**: Centered player arrow/dot, rotates with facing direction
+- **9.2.5.4 Terrain Overlay**: Arena bounds, walls, hazard zone outlines
+- **9.2.5.5 Enemy Density Heatmap**: Color gradient showing enemy concentration by sector
+- **9.2.5.6 Hazard Markers**: Icons/colors for active hazards (toxic=green, fire=red, slow=blue)
+- **9.2.5.7 Boss Marker**: Large pulsing icon when boss is active, shows direction if off-minimap
+- **9.2.5.8 Compass Indicators**: Cardinal direction markers, edge-of-minimap arrows for off-screen threats
+
 #### Phase 9C: Environmental Hazards
 
 | Order | Spec | Agent | Status | Dependencies |
@@ -449,25 +521,23 @@ Catalyst Passive (Lv1+) ──┘
 | 9.30 | arena-system (Zone coverage tuning) | system-designer | [ ] Pending | 9.26, 6.5 |
 | 9.31 | ui-system (Boss healthbar) | ui-system | [ ] Pending | 5.10 |
 | 9.32 | ui-system (Elite healthbars) | ui-system | [ ] Pending | 9.31 |
-| 9.33 | ui-system (Minimap component) | ui-system | [ ] Pending | 9.6 |
 
-**Milestone:** 3 visually distinct arenas with sector-based spawning, flow patterns, dynamic weighting, and environmental hazards with distinct visual language
+**Milestone:** 3 visually distinct arenas with sector-based spawning, flow patterns, dynamic weighting, environmental hazards, and minimap
 
-**9.31-9.33 Notes:**
+**9.31-9.32 Notes:**
 - **Boss healthbar**: Complete TODO in `GameplayScene.cs:605-606` - show HP bar when boss spawns
 - **Elite healthbars**: Billboard HP bars above elite enemies (optional based on elite count)
-- **Minimap**: Shows 9-sector grid, player position, spawn zones; critical for arena navigation
 
 **Key Systems:**
 - **Game Modes**: Standard (normal pacing) and Infinite Survival (1.5x time, cycling bosses)
 - **9-Sector Grid**: Strategic spawn weighting based on player position (NW/N/NE/W/CENTER/E/SW/S/SE)
 - **Flow Patterns**: River (single-direction), Pincer (multi-directional), Spiral (rotating), Siege (all directions)
 - **Dynamic Spawn Weighting**: Spawns opposite to player position, punishes camping
-- **Environmental Hazards**: 8 types with distinct visuals (SlowPuddle, ToxicPool, RegenZone, Wall, FireGeyser, Darkness)
+- **Environmental Hazards**: 6 types with distinct visuals (SlowPuddle, ToxicPool, RegenZone, Wall, FireGeyser, Darkness)
 - **Hazard Visual Language**: Irregular shapes for hazards vs circular zones, color-coded threat hierarchy
 - **Zone Coverage Target**: 5-15% of visible screen for strategic depth
 - **Boss/Elite Healthbars**: Visual HP feedback for high-HP targets (tasks 9.31-9.32)
-- **Minimap**: Sector grid overlay showing player position, spawn zones (task 9.33)
+- **Minimap**: Shows sector grid, player position, enemy density, hazards, boss marker (Phase 9.2.5)
 
 **Scene Flow:**
 ```
@@ -501,17 +571,39 @@ MainMenu → CharacterSelect → ArenaSelect → ModeSelect → GameplayScene
 | 10B.3 | menu-system (Farmhand selection system) | meta-system | [ ] Pending | 10A.3 |
 | 10B.4 | menu-system (Garden unlock system) | meta-system | [ ] Pending | 10A.2 |
 
-#### Phase 10C: Menu Scenes (7 tasks)
+#### Phase 10C: Living Greenhouse Hub (16 tasks)
+
+**Context:** Replaces static menu navigation with an explorable 2D hub scene. Player walks around a greenhouse environment to interact with NPCs and features.
 
 | Order | Spec | Agent | Status | Dependencies |
 |-------|------|-------|--------|--------------|
-| 10C.1 | menu-system (Main Menu retheme) | ui-system | [ ] Pending | 10B.1 |
-| 10C.2 | menu-system (HarvestBar component) | ui-system | [ ] Pending | 10A.1 |
-| 10C.3 | menu-system (GreenhouseScene) | ui-system | [ ] Pending | 10B.1, 10B.2 |
-| 10C.4 | menu-system (SeedSelectScene) | ui-system | [ ] Pending | 10A.6 |
-| 10C.5 | menu-system (GardenSelectScene) | ui-system | [ ] Pending | 10B.4 |
-| 10C.6 | menu-system (FarmhandsSelectScene) | ui-system | [ ] Pending | 10B.3 |
-| 10C.7 | menu-system (PreRunSummaryScene) | ui-system | [ ] Pending | 10C.4, 10C.5, 10C.6 |
+| 10C.1 | greenhouse-scene (GreenhouseScene base) | scene | [ ] Pending | 10B.1 |
+| 10C.2 | greenhouse-scene (Tilemap layout) | ldtk-system | [ ] Pending | 10C.1 |
+| 10C.3 | greenhouse-scene (Hub player controller) | entity-system | [ ] Pending | 10C.1 |
+| 10C.4 | greenhouse-scene (Interaction system) | greenhouse-scene | [ ] Pending | 10C.3 |
+| 10C.5 | greenhouse-scene (NPC base class) | greenhouse-scene | [ ] Pending | 10C.4 |
+| 10C.6 | greenhouse-scene (Seed Keeper NPC - character select) | greenhouse-scene | [ ] Pending | 10C.5, 10A.6 |
+| 10C.7 | greenhouse-scene (Garden Gate NPC - difficulty select) | greenhouse-scene | [ ] Pending | 10C.5, 10B.4 |
+| 10C.8 | greenhouse-scene (Farmhand Quarters NPC - helper select) | greenhouse-scene | [ ] Pending | 10C.5, 10B.3 |
+| 10C.9 | greenhouse-scene (Seed Beds - mastery display) | greenhouse-scene | [ ] Pending | 10C.4, 10B.2 |
+| 10C.10 | greenhouse-scene (Harvest Shrine - currency/shop) | greenhouse-scene | [ ] Pending | 10C.4, 10B.1 |
+| 10C.11 | greenhouse-scene (Portal to gameplay) | greenhouse-scene | [ ] Pending | 10C.6, 10C.7, 10C.8 |
+| 10C.12 | ui-system (NPC dialogue overlay) | ui-system | [ ] Pending | 10C.5 |
+| 10C.13 | ui-system (Selection grid overlay) | ui-system | [ ] Pending | 10C.12 |
+| 10C.14 | ui-system (Pre-run summary overlay) | ui-system | [ ] Pending | 10C.11 |
+| 10C.15 | greenhouse-scene (Ambient particles) | particle | [ ] Pending | 10C.2 |
+| 10C.16 | greenhouse-scene (Day/night lighting) | lighting | [ ] Pending | 10C.2, 8.2 |
+
+**Living Greenhouse Design:**
+- **Tilemap**: LDtk-based greenhouse interior with plant decorations, walkable paths
+- **Player Controller**: Simplified movement (no combat), interact with E key
+- **NPCs**: Static or pathed characters with interaction radius
+- **Seed Keeper**: Character selection via grid overlay
+- **Garden Gate**: Difficulty selection, shows unlock requirements
+- **Farmhand Quarters**: 3-slot helper selection with synergy preview
+- **Seed Beds**: Visual mastery progress for each character
+- **Harvest Shrine**: Spend Harvest currency on permanent upgrades
+- **Portal**: Starts run after confirming loadout (seed + garden + farmhands)
 
 #### Phase 10D: Gameplay Integration (4 tasks)
 
@@ -533,12 +625,12 @@ MainMenu → CharacterSelect → ArenaSelect → ModeSelect → GameplayScene
 
 | Order | Spec | Agent | Status | Dependencies |
 |-------|------|-------|--------|--------------|
-| 10F.1 | menu-system (Scene flow testing) | ui-system | [ ] Pending | 10C.7 |
+| 10F.1 | menu-system (Scene flow testing) | ui-system | [ ] Pending | 10C.14 |
 | 10F.2 | menu-system (Progression balance testing) | system-designer | [ ] Pending | 10D.3 |
 | 10F.3 | menu-system (Visual polish) | ui-system | [ ] Pending | 10F.1 |
 | 10F.4 | menu-system (Debug commands) | console | [ ] Pending | 10B.1 |
 
-**Milestone:** Complete themed menu system with Harvest progression, 4 Gardens, 8 Farmhands, 11 playable seeds, and pre-run loadout flow
+**Milestone:** Complete themed menu system with Living Greenhouse hub, Harvest progression, 4 Gardens, 8 Farmhands, 11 playable seeds
 
 **Theme System:**
 - **Mystic Seeds** = Characters (plant-based powers)
@@ -547,12 +639,18 @@ MainMenu → CharacterSelect → ArenaSelect → ModeSelect → GameplayScene
 - **Farmhands** = Helper bonuses (3 slots, synergies)
 - **Primal Instincts** = Global passives (Pest Sense, Bark Skin, Alpha Bloom)
 - **Growth Stages** = Per-character mastery (affects starting weapon level)
-- **The Greenhouse** = Meta hub for between-run progression
+- **The Greenhouse** = Explorable 2D hub for between-run progression
 
 **Scene Flow:**
 ```
-MainMenu → SeedSelect → GardenSelect → FarmhandsSelect → PreRunSummary → GameplayScene
-       └→ Greenhouse (meta hub)
+MainMenu → GreenhouseScene (explorable hub) → GameplayScene
+                    │
+                    ├── Seed Keeper → Character Select Overlay
+                    ├── Garden Gate → Difficulty Select Overlay
+                    ├── Farmhand Quarters → Helper Select Overlay
+                    ├── Seed Beds → Mastery Display
+                    ├── Harvest Shrine → Shop Overlay
+                    └── Portal → Pre-Run Summary → Start Run
 ```
 
 ---
@@ -782,7 +880,7 @@ MainMenu → SeedSelect → GardenSelect → FarmhandsSelect → PreRunSummary �
 **Active Phase:** Phase 9 - Arena System
 **Active Task:** 9.11 - HazardDefinition base
 **Assigned Agent:** arena-system
-**Progress:** Phase 9.0 complete (6/6), Phase 9A complete (4/4), Phase 9B complete (6/6), ready for Phase 9C (15 tasks incl. visuals) + 9D (8 tasks)
+**Progress:** Phase 9.0 complete (6/6), Phase 9A complete (4/4), Phase 9B complete (6/6), ready for Phase 9.2.5 (8 minimap tasks) + Phase 9C (15 hazard tasks) + 9D (7 tasks)
 
 **Phase 8 Complete (2026-01-21):**
 - All 11 Polish tasks complete including lighting (8.2/8.3)
@@ -865,16 +963,16 @@ Update ROADMAP.md status
 
 - [x] Phase 0: Engine Foundation (8/8)
 - [x] Phase 1: Foundation (5/5)
-- [x] Phase 2: Core Stats & UI (6/6)
+- [x] Phase 2: Core Stats & UI (6/9) - 3 new tasks pending (2.7-2.9: timer, shield stat, shield bar)
 - [x] Phase 3: Combat Core (12/12) ✅
-- [x] Phase 4: Progression Loop (17/17) ✅
-- [x] Phase 5: Wave & Enemies (29/29) ✅
+- [x] Phase 4: Progression Loop (17/21) - 4 new tasks pending (4.18-4.21: consumables)
+- [x] Phase 5: Wave & Enemies (29/34) - 5 new tasks pending (5.19-5.23: UI indicators, elite mods, corpses)
 - [x] Phase 6: Evolution System (8/8) ✅
-- [x] Phase 6.5: Zone & Ability Systems (7/7) ✅
+- [x] Phase 6.5: Zone & Ability Systems (7/9) - 2 new tasks pending (6.5.8-6.5.9: AOE preview, cooldown bar)
 - [x] Phase 7: Characters & Meta (13/13) ✅
-- [x] Phase 8: Polish (11/11) ✅
-- [ ] Phase 9: Arena System (16/39) **CURRENT** - Phase 9.0 + 9A + 9B complete, 9C (15 tasks) + 9D (8 tasks) pending
-- [ ] Phase 10: Mystic Seeds Menu System (0/27) - Harvest, Gardens, Farmhands, themed UI
+- [ ] Phase 8: Polish (11/17) - 6 new tasks (8.9a-8.9f: overlay system refactor)
+- [ ] Phase 9: Arena System (16/46) **CURRENT** - Phase 9.0 + 9A + 9B complete, 9.2.5 (8 minimap), 9C (15 hazards), 9D (7 polish)
+- [ ] Phase 10: Mystic Seeds Menu System (0/36) - Harvest, Gardens, Farmhands, Living Greenhouse hub (16 tasks)
 - [ ] Phase 9.75: Mystic Seed Powers (0/21) - Trail passives, Haki overlays, zone abilities
 - [ ] Phase 11: UI/UX Lifecycle (0/6) - Pause options, notifications, victory mode
 - [ ] Phase 12: Enemy Expansion (0/6) *Optional* - Elite prefixes, 5 new enemy types
@@ -882,13 +980,13 @@ Update ROADMAP.md status
 - [ ] Phase 14: Accessibility (0/5) *Optional* - Colorblind, high contrast, one-handed
 - [ ] Phase 9.25: Aimed Combat (0/4) *Optional*
 
-**Total:** 132/221 tasks complete (60%) + 22 optional
+**Total:** 132/235 tasks complete (56%) + 22 optional
 
 ### Parallel Tracks
 - [ ] Track A: Prototype Assets - Sunnyside World (6/8) - A.1-A.6 complete
 - [x] Track B: Data-Driven Content System (16/16) - Complete
 - [x] Track C: LDtk Tilemap Integration (6/6) - Complete
-- [ ] Track D: Development Tooling (2/8) - FPS + hitbox toggles exist
+- [ ] Track D: Development Tooling (2/16) - FPS + hitbox toggles exist, 14 new tasks
 
 ---
 
@@ -977,7 +1075,7 @@ Update ROADMAP.md status
 
 **Goal:** Debug overlays and tooling for development, testing, and balance tuning
 
-**Status:** Partial (2/8) - FPS and hitbox toggles exist
+**Status:** Partial (2/16) - FPS and hitbox toggles exist
 
 **Rationale:** Better tooling accelerates iteration on balance, helps identify performance issues, and aids bug reproduction. These run parallel to gameplay development.
 
@@ -989,8 +1087,16 @@ Update ROADMAP.md status
 | D.4 | debug-overlay (Flow pattern visualization) | debug-overlay | [ ] Pending | 9.9 |
 | D.5 | debug-overlay (Sector weight display) | debug-overlay | [ ] Pending | 9.6 |
 | D.6 | console-system (Balance logging commands) | console | [ ] Pending | Phase 5 |
-| D.7 | debug-system (Input replay/recording) | debug-system | [ ] Optional | Phase 1 |
-| D.8 | debug-system (Automated headless runs) | debug-system | [ ] Optional | Phase 5 |
+| D.7 | debug-overlay (DPS meter) | debug-overlay | [ ] Pending | Phase 3 |
+| D.8 | console-system (Balance export to CSV) | console | [ ] Pending | D.6 |
+| D.9 | debug-system (Input replay recording) | debug-system | [ ] Pending | Phase 1 |
+| D.10 | debug-system (Input replay playback) | debug-system | [ ] Pending | D.9 |
+| D.11 | debug-system (Headless simulation mode) | debug-system | [ ] Pending | Phase 5 |
+| D.12 | debug-system (Automated balance runs) | debug-system | [ ] Pending | D.11 |
+| D.13 | debug-overlay (Entity inspector) | debug-overlay | [ ] Optional | Phase 3 |
+| D.14 | debug-overlay (Stat modifier breakdown) | debug-overlay | [ ] Optional | Phase 2 |
+| D.15 | debug-system (Screenshot capture) | debug-system | [ ] Optional | Phase 1 |
+| D.16 | debug-system (GIF recording) | debug-system | [ ] Optional | D.15 |
 
 **Already Implemented:**
 - FPS counter toggle (`fps` command, `DebugFlags.ShowFPS`)
@@ -1009,3 +1115,71 @@ Update ROADMAP.md status
 - Draw calls per frame
 - Update time vs draw time breakdown
 - Toggle via `perf` console command, render in top-left corner
+
+**D.7 DPS Meter Details:**
+- Rolling 5-second damage window
+- Per-weapon breakdown
+- Peak DPS tracking
+- Toggle via `dps` console command
+
+**D.9-D.12 Replay & Simulation Details:**
+- **Recording**: Capture input + RNG seed for reproducible runs
+- **Playback**: Replay inputs to reproduce bugs or compare balance changes
+- **Headless**: Run game logic without rendering for fast simulation
+- **Automated runs**: Batch test builds overnight, export statistics
+
+---
+
+## Amendment Summary
+
+### Changes Made (2026-01-22)
+
+**Phase 2 Additions (3 tasks):**
+- 2.7: Run timer display (MM:SS format, boss time warnings)
+- 2.8: Shield/Armor stat (secondary health pool)
+- 2.9: Shield bar UI (blue bar below HP)
+
+**Phase 4 Additions (4 tasks):**
+- 4.18-4.21: Consumable system (definitions, slots, hotbar, hotkeys)
+
+**Phase 5 Additions (5 tasks):**
+- 5.19: Wave/threat indicator
+- 5.20: Enemy counter
+- 5.21: Boss healthbar (moved from 9.31)
+- 5.22: Elite modifiers (prefix system)
+- 5.23: Corpse persistence
+
+**Phase 6.5 Additions (2 tasks):**
+- 6.5.8: AOE range preview
+- 6.5.9: Ability cooldown bar
+
+**Phase 8.9 Expansion (6 tasks):**
+- 8.9a-8.9f: OverlayManager system refactor (pause, chest, death, level-up, settings)
+
+**Phase 9.2.5 NEW (8 tasks):**
+- Complete minimap system between 9B and 9C
+- MinimapManager, rendering, player icon, terrain, enemy density, hazards, boss, compass
+
+**Phase 9D Reduction:**
+- Removed 9.33 (minimap moved to 9.2.5)
+- Boss healthbar moved to 5.21
+
+**Phase 10C Redesign (16 tasks):**
+- Living Greenhouse explorable hub replaces static menus
+- Tilemap, player controller, NPCs, interaction zones, overlays
+
+**Track D Expansion (14 new tasks):**
+- D.7: DPS meter
+- D.8: Balance export to CSV
+- D.9-D.12: Replay recording/playback, headless simulation
+- D.13-D.16: Optional inspector, stat breakdown, screenshot, GIF
+
+**New Spec Directories Needed:**
+- `specs/minimap-system/`
+- `specs/greenhouse-scene/`
+- `specs/consumable-system/`
+
+**Total Task Count:**
+- Previous: ~191 tasks
+- Added: 44 tasks
+- New Total: ~235 tasks (56% complete)
