@@ -86,7 +86,7 @@ Phase 5: Wave & Enemies
 Phase 6: Evolution System
        │
        ▼
-Phase 6.5: Zone & Ability ◀── NEW: Mystic Seed powers (zones, active abilities)
+Phase 6.5: Zone & Ability ◀── Mystic Seed powers (zones, active abilities)
        │
        ▼
 Phase 7: Characters & Meta
@@ -95,16 +95,36 @@ Phase 7: Characters & Meta
 Phase 8: Polish
        │
        ▼
-Phase 9: Arena System ◀── Content expansion: themed arenas with hazards
+Phase 9: Arena System ◀── Themed arenas, hazards, boss/elite healthbars, minimap
        │
        ▼
-Phase 9.25: Aimed Combat (Optional)
+Phase 10: Mystic Seeds Menu System ◀── Harvest, Gardens, Farmhands, themed UI
        │
        ▼
-Phase 9.75: Mystic Seed Powers ◀── NEW: Activate dormant infrastructure (trails, Haki, zone abilities)
+Phase 9.75: Mystic Seed Powers ◀── Trail passives, Haki overlays, zone abilities
        │
        ▼
-Phase 9.5: Meta Expansion ◀── Bounty, Mastery, Crew systems
+Phase 11: UI/UX Lifecycle ◀── Pause options, notifications, victory mode, run breakdown
+       │
+       ▼
+Phase 12: Enemy Expansion (Optional) ◀── Elite prefixes, 5 new enemy types
+       │
+       ▼
+Phase 13: QoL & Content (Optional) ◀── Curse, seeds, challenges, bestiary, achievements
+       │
+       ▼
+Phase 14: Accessibility (Optional) ◀── Colorblind, high contrast, one-handed mode
+       │
+       ▼
+Phase 9.25: Aimed Combat (Optional) ◀── Haki Strike precision targeting
+```
+
+### Parallel Tracks (run alongside main phases)
+```
+Track A: Prototype Assets ──────────────────▶ Boss sprites, character portraits
+Track B: Data-Driven Content ✅ Complete
+Track C: LDtk Tilemap ✅ Complete
+Track D: Development Tooling ──────────────▶ Perf overlay, spawn viz, balance logging
 ```
 
 ### Evolution System Dependencies
@@ -374,21 +394,21 @@ Catalyst Passive (Lv1+) ──┘
 
 | Order | Spec | Agent | Status | Dependencies |
 |-------|------|-------|--------|--------------|
-| 9.1 | arena-system (ArenaDefinition struct) | arena-system | [ ] Pending | 9.0 |
-| 9.2 | arena-system (3 starter arena defs) | arena-system | [ ] Pending | 9.1 |
-| 9.3 | arena-system (Background tiling) | rendering | [ ] Pending | 9.1 |
-| 9.4 | arena-system (Arena selection UI) | ui-system | [ ] Pending | 9.1, 7.11 |
+| 9.1 | arena-system (ArenaDefinition struct) | arena-system | [x] Complete | 9.0 |
+| 9.2 | arena-system (3 starter arena defs) | arena-system | [x] Complete | 9.1 |
+| 9.3 | arena-system (Background tiling) | rendering | [x] Complete | 9.1 |
+| 9.4 | arena-system (Arena selection UI) | ui-system | [x] Complete | 9.1, 7.11 |
 
 #### Phase 9B: Spatial Gameplay Systems
 
 | Order | Spec | Agent | Status | Dependencies |
 |-------|------|-------|--------|--------------|
-| 9.5 | arena-system (Map dimensions config) | arena-system | [ ] Pending | 9.1 |
-| 9.6 | arena-system (SectorManager - 9 sectors) | arena-system | [ ] Pending | 9.5 |
-| 9.7 | arena-system (SpawnZoneManager - edge/corner) | arena-system | [ ] Pending | 9.6 |
-| 9.8 | arena-system (Dynamic spawn weighting) | wave-system | [ ] Pending | 9.6, 9.7 |
-| 9.9 | arena-system (FlowPatternManager) | wave-system | [ ] Pending | 9.7 |
-| 9.10 | arena-system (River/Pincer/Spiral/Siege patterns) | wave-system | [ ] Pending | 9.9 |
+| 9.5 | arena-system (Map dimensions config) | arena-system | [x] Complete | 9.1 |
+| 9.6 | arena-system (SectorManager - 9 sectors) | arena-system | [x] Complete | 9.5 |
+| 9.7 | arena-system (SpawnZoneManager - edge/corner) | arena-system | [x] Complete | 9.6 |
+| 9.8 | arena-system (Dynamic spawn weighting) | wave-system | [x] Complete | 9.6, 9.7 |
+| 9.9 | arena-system (FlowPatternManager) | wave-system | [x] Complete | 9.7 |
+| 9.10 | arena-system (River/Pincer/Spiral/Siege patterns) | wave-system | [x] Complete | 9.9 |
 
 #### Phase 9C: Environmental Hazards
 
@@ -400,29 +420,139 @@ Catalyst Passive (Lv1+) ──┘
 | 9.14 | arena-system (ToxicPool hazard) | arena-system | [ ] Pending | 9.12 |
 | 9.15 | arena-system (RegenZone hazard) | arena-system | [ ] Pending | 9.12 |
 | 9.16 | arena-system (Wall hazard) | arena-system | [ ] Pending | 9.12 |
+| 9.17 | arena-system (FireGeyser hazard) | arena-system | [ ] Pending | 9.12 |
+| 9.18 | arena-system (Darkness hazard) | arena-system | [ ] Pending | 9.12, 8.2 |
+| 9.19 | arena-system (HazardRenderer class) | rendering | [ ] Pending | 9.12 |
+| 9.20 | arena-system (SlowPuddle visuals) | rendering | [ ] Pending | 9.13, 9.19 |
+| 9.21 | arena-system (ToxicPool visuals + particles) | rendering | [ ] Pending | 9.14, 9.19 |
+| 9.22 | arena-system (RegenZone visuals + sparkles) | rendering | [ ] Pending | 9.15, 9.19 |
+| 9.23 | arena-system (Wall visuals + GI shadow) | rendering | [ ] Pending | 9.16, 9.19, 8.2 |
+| 9.24 | arena-system (FireGeyser state machine visuals) | rendering | [ ] Pending | 9.17, 9.19 |
+| 9.25 | arena-system (Darkness shader + GI integration) | rendering | [ ] Pending | 9.18, 9.19, 8.2 |
+
+**Hazard Visual Design:**
+- **SlowPuddle**: Irregular blue-brown oval, ripple animation (0.5Hz)
+- **ToxicPool**: Lime green pool, bubble particles (2-4/sec), red flash on enter
+- **RegenZone**: Soft green glow with golden sparkles, fading edges (no hard border)
+- **Wall**: Solid opaque gray rectangle, casts GI shadow
+- **FireGeyser**: 3-state visual (idle→warning→active), ember particles
+- **Darkness**: Shader-based fog overlay, dims GI ambient lighting
 
 #### Phase 9D: Integration & Polish
 
 | Order | Spec | Agent | Status | Dependencies |
 |-------|------|-------|--------|--------------|
-| 9.17 | arena-system (WaveManager integration) | wave-system | [ ] Pending | 9.8, 9.10 |
-| 9.18 | arena-system (Arena spawn tables) | wave-system | [ ] Pending | 9.17 |
-| 9.19 | arena-system (Arena unlocks) | meta-system | [ ] Pending | 9.1, 7.8 |
-| 9.20 | arena-system (Visual polish) | rendering | [ ] Pending | 9.3 |
-| 9.21 | arena-system (Zone coverage tuning) | system-designer | [ ] Pending | 9.17, 6.5 |
+| 9.26 | arena-system (WaveManager integration) | wave-system | [ ] Pending | 9.8, 9.10 |
+| 9.27 | arena-system (Arena spawn tables) | wave-system | [ ] Pending | 9.26 |
+| 9.28 | arena-system (Arena unlocks) | meta-system | [ ] Pending | 9.1, 7.8 |
+| 9.29 | arena-system (Visual polish) | rendering | [ ] Pending | 9.3, 9.19 |
+| 9.30 | arena-system (Zone coverage tuning) | system-designer | [ ] Pending | 9.26, 6.5 |
+| 9.31 | ui-system (Boss healthbar) | ui-system | [ ] Pending | 5.10 |
+| 9.32 | ui-system (Elite healthbars) | ui-system | [ ] Pending | 9.31 |
+| 9.33 | ui-system (Minimap component) | ui-system | [ ] Pending | 9.6 |
 
-**Milestone:** 3 visually distinct arenas with sector-based spawning, flow patterns, dynamic weighting, and environmental hazards
+**Milestone:** 3 visually distinct arenas with sector-based spawning, flow patterns, dynamic weighting, and environmental hazards with distinct visual language
+
+**9.31-9.33 Notes:**
+- **Boss healthbar**: Complete TODO in `GameplayScene.cs:605-606` - show HP bar when boss spawns
+- **Elite healthbars**: Billboard HP bars above elite enemies (optional based on elite count)
+- **Minimap**: Shows 9-sector grid, player position, spawn zones; critical for arena navigation
 
 **Key Systems:**
 - **Game Modes**: Standard (normal pacing) and Infinite Survival (1.5x time, cycling bosses)
 - **9-Sector Grid**: Strategic spawn weighting based on player position (NW/N/NE/W/CENTER/E/SW/S/SE)
 - **Flow Patterns**: River (single-direction), Pincer (multi-directional), Spiral (rotating), Siege (all directions)
 - **Dynamic Spawn Weighting**: Spawns opposite to player position, punishes camping
+- **Environmental Hazards**: 8 types with distinct visuals (SlowPuddle, ToxicPool, RegenZone, Wall, FireGeyser, Darkness)
+- **Hazard Visual Language**: Irregular shapes for hazards vs circular zones, color-coded threat hierarchy
 - **Zone Coverage Target**: 5-15% of visible screen for strategic depth
+- **Boss/Elite Healthbars**: Visual HP feedback for high-HP targets (tasks 9.31-9.32)
+- **Minimap**: Sector grid overlay showing player position, spawn zones (task 9.33)
 
 **Scene Flow:**
 ```
 MainMenu → CharacterSelect → ArenaSelect → ModeSelect → GameplayScene
+```
+
+---
+
+### Phase 10: Mystic Seeds Menu System
+**Goal:** Themed menu UI with Harvest progression, Gardens (difficulty), Farmhands (helpers), and expanded character roster
+
+**Context:** Based on `specs/_research/beet-warriors-menu-system.html` design mockup. Supersedes Phase 9.5 (Meta Expansion).
+
+#### Phase 10A: Core Data Models (6 tasks)
+
+| Order | Spec | Agent | Status | Dependencies |
+|-------|------|-------|--------|--------------|
+| 10A.1 | menu-system (HarvestProgressionState) | meta-system | [ ] Pending | None |
+| 10A.2 | menu-system (GardenDefinition) | meta-system | [ ] Pending | None |
+| 10A.3 | menu-system (FarmhandDefinition) | meta-system | [ ] Pending | None |
+| 10A.4 | menu-system (SeedMasteryData) | meta-system | [ ] Pending | None |
+| 10A.5 | menu-system (InstinctDefinition) | meta-system | [ ] Pending | None |
+| 10A.6 | menu-system (Extended CharacterDefinitions - 11 seeds) | character-system | [ ] Pending | 10A.4 |
+
+#### Phase 10B: Meta System Extensions (4 tasks)
+
+| Order | Spec | Agent | Status | Dependencies |
+|-------|------|-------|--------|--------------|
+| 10B.1 | menu-system (MetaManager Harvest methods) | meta-system | [ ] Pending | 10A.1 |
+| 10B.2 | menu-system (Seed Mastery tracking) | meta-system | [ ] Pending | 10A.4 |
+| 10B.3 | menu-system (Farmhand selection system) | meta-system | [ ] Pending | 10A.3 |
+| 10B.4 | menu-system (Garden unlock system) | meta-system | [ ] Pending | 10A.2 |
+
+#### Phase 10C: Menu Scenes (7 tasks)
+
+| Order | Spec | Agent | Status | Dependencies |
+|-------|------|-------|--------|--------------|
+| 10C.1 | menu-system (Main Menu retheme) | ui-system | [ ] Pending | 10B.1 |
+| 10C.2 | menu-system (HarvestBar component) | ui-system | [ ] Pending | 10A.1 |
+| 10C.3 | menu-system (GreenhouseScene) | ui-system | [ ] Pending | 10B.1, 10B.2 |
+| 10C.4 | menu-system (SeedSelectScene) | ui-system | [ ] Pending | 10A.6 |
+| 10C.5 | menu-system (GardenSelectScene) | ui-system | [ ] Pending | 10B.4 |
+| 10C.6 | menu-system (FarmhandsSelectScene) | ui-system | [ ] Pending | 10B.3 |
+| 10C.7 | menu-system (PreRunSummaryScene) | ui-system | [ ] Pending | 10C.4, 10C.5, 10C.6 |
+
+#### Phase 10D: Gameplay Integration (4 tasks)
+
+| Order | Spec | Agent | Status | Dependencies |
+|-------|------|-------|--------|--------------|
+| 10D.1 | menu-system (WaveManager garden multipliers) | wave-system | [ ] Pending | 10A.2 |
+| 10D.2 | menu-system (Farmhand bonuses application) | passive-system | [ ] Pending | 10A.3 |
+| 10D.3 | menu-system (Harvest earning at run end) | meta-system | [ ] Pending | 10B.1 |
+| 10D.4 | menu-system (Instinct effects application) | stats-system | [ ] Pending | 10A.5 |
+
+#### Phase 10E: Save System Extension (2 tasks)
+
+| Order | Spec | Agent | Status | Dependencies |
+|-------|------|-------|--------|--------------|
+| 10E.1 | menu-system (HarvestProgressionState persistence) | save | [ ] Pending | 10A.1 |
+| 10E.2 | menu-system (Data migration for existing saves) | save | [ ] Pending | 10E.1 |
+
+#### Phase 10F: Polish & Validation (4 tasks)
+
+| Order | Spec | Agent | Status | Dependencies |
+|-------|------|-------|--------|--------------|
+| 10F.1 | menu-system (Scene flow testing) | ui-system | [ ] Pending | 10C.7 |
+| 10F.2 | menu-system (Progression balance testing) | system-designer | [ ] Pending | 10D.3 |
+| 10F.3 | menu-system (Visual polish) | ui-system | [ ] Pending | 10F.1 |
+| 10F.4 | menu-system (Debug commands) | console | [ ] Pending | 10B.1 |
+
+**Milestone:** Complete themed menu system with Harvest progression, 4 Gardens, 8 Farmhands, 11 playable seeds, and pre-run loadout flow
+
+**Theme System:**
+- **Mystic Seeds** = Characters (plant-based powers)
+- **Harvest** = Lifetime currency (tiers: Seedling → Sprout → Sapling → Mature → Ancient → Eternal)
+- **Gardens** = Difficulty levels (Starter, Wild, Overgrown, Mythic)
+- **Farmhands** = Helper bonuses (3 slots, synergies)
+- **Primal Instincts** = Global passives (Pest Sense, Bark Skin, Alpha Bloom)
+- **Growth Stages** = Per-character mastery (affects starting weapon level)
+- **The Greenhouse** = Meta hub for between-run progression
+
+**Scene Flow:**
+```
+MainMenu → SeedSelect → GardenSelect → FarmhandsSelect → PreRunSummary → GameplayScene
+       └→ Greenhouse (meta hub)
 ```
 
 ---
@@ -519,23 +649,100 @@ MainMenu → CharacterSelect → ArenaSelect → ModeSelect → GameplayScene
 
 ---
 
-### Phase 9.5: Meta Expansion
-**Goal:** Deep progression systems for veteran players (Bounty, Mastery, Crew)
+### Phase 11: UI/UX Lifecycle
+**Goal:** Complete the run lifecycle with proper feedback, victory conditions, and mid-run notifications
 
 | Order | Spec | Agent | Status | Dependencies |
 |-------|------|-------|--------|--------------|
-| 9.5.1 | meta-system (Bounty currency) | meta-system | [ ] Pending | 7.6 |
-| 9.5.2 | meta-system (Bounty milestones) | meta-system | [ ] Pending | 9.5.1 |
-| 9.5.3 | meta-system (Seed Mastery tracking) | meta-system | [ ] Pending | 9.5.1 |
-| 9.5.4 | meta-system (Mastery bonuses) | meta-system | [ ] Pending | 9.5.3 |
-| 9.5.5 | meta-system (Crew member definitions) | meta-system | [ ] Pending | 9.5.2 |
-| 9.5.6 | meta-system (Crew synergies) | meta-system | [ ] Pending | 9.5.5 |
-| 9.5.7 | meta-system (Garden/Sea progression) | meta-system | [ ] Pending | 9.5.2 |
-| 9.5.8 | ui-system (Bounty display) | ui-system | [ ] Pending | 9.5.1 |
-| 9.5.9 | ui-system (Crew selection) | ui-system | [ ] Pending | 9.5.5 |
-| 9.5.10 | ui-system (Mastery viewer) | ui-system | [ ] Pending | 9.5.3 |
+| 11.1 | ui-system (Pause menu full options) | ui-system | [ ] Pending | settings-system |
+| 11.2 | ui-system (Mid-run unlock notifications) | ui-system | [ ] Pending | meta-system |
+| 11.3 | ui-system (Run summary breakdown) | ui-system | [ ] Pending | 7.13 |
+| 11.4 | wave-system (Victory condition - Boss Rush mode) | wave-system | [ ] Pending | 5.11 |
+| 11.5 | ui-system (Victory screen) | ui-system | [ ] Pending | 11.4 |
+| 11.6 | scene (Continue/retry quick flow) | scene | [ ] Pending | 7.13 |
 
-**Milestone:** Veterans start runs with higher power based on lifetime Bounty, Seed Mastery, and Crew bonuses
+**Milestone:** Full run lifecycle with pause settings, mid-run notifications, detailed breakdown, and optional victory mode
+
+**Task Details:**
+- **11.1**: Complete TODO in `PauseOverlay.cs:158-160` - Options button opens settings overlay
+- **11.2**: Toast notifications when unlock conditions met during gameplay (not just at game over)
+- **11.3**: Per-weapon DPS breakdown, XP sources (kills vs pickups), time in each arena sector
+- **11.4**: Optional "Boss Rush" mode - kill 3 bosses to win (alternative to endless Death Mode)
+- **11.5**: Victory screen with special fanfare, distinct from death screen
+- **11.6**: Streamlined retry without returning to menu (quick restart hotkey)
+
+---
+
+### Phase 12: Enemy Expansion (Optional)
+**Goal:** Additional enemy types for tactical variety and build diversity
+
+| Order | Spec | Agent | Status | Dependencies |
+|-------|------|-------|--------|--------------|
+| 12.1 | entity-system (Elite prefix modifiers) | entity-system | [ ] Optional | 5.9 |
+| 12.2 | entity-system (Healer enemy) | entity-system | [ ] Optional | 5.4 |
+| 12.3 | entity-system (Reflector enemy) | entity-system | [ ] Optional | bullet-system |
+| 12.4 | entity-system (Mimic enemy) | entity-system | [ ] Optional | pickup-system |
+| 12.5 | entity-system (Tethered pair enemy) | entity-system | [ ] Optional | 5.4 |
+| 12.6 | entity-system (Terrain creator enemy) | entity-system | [ ] Optional | 9.12 |
+
+**Milestone:** 6 additional enemy mechanics for late-game variety
+
+**Enemy Concepts:**
+- **Elite Prefixes**: "Fast", "Armored", "Vampiric", "Explosive" modifiers on any elite
+- **Healer**: Forces target prioritization - heals nearby enemies over time
+- **Reflector**: Bounces projectiles back; punishes spray weapons, rewards precision
+- **Mimic**: Disguised as XP orb or chest, attacks when player approaches
+- **Tethered Pair**: Two enemies buff each other while both alive; must kill together
+- **Terrain Creator**: Spawns temporary walls/obstacles; synergizes with hazard system
+
+---
+
+### Phase 13: QoL & Content Hooks (Optional)
+**Goal:** Quality of life features and content systems for replayability
+
+| Order | Spec | Agent | Status | Dependencies |
+|-------|------|-------|--------|--------------|
+| 13.1 | stats-system (Curse mechanic) | stats-system | [ ] Optional | Phase 5 |
+| 13.2 | ability-system (Screen nuke ability) | ability-system | [ ] Optional | 6.5 |
+| 13.3 | wave-system (Seeded runs) | wave-system | [ ] Optional | Phase 5 |
+| 13.4 | meta-system (Daily/weekly challenges) | meta-system | [ ] Optional | Phase 7 |
+| 13.5 | ui-system (Bestiary) | ui-system | [ ] Optional | entity-system |
+| 13.6 | achievement-system (Achievement definitions) | achievement | [ ] Optional | meta-system |
+| 13.7 | achievement-system (Achievement UI) | ui-system | [ ] Optional | 13.6 |
+
+**Milestone:** Enhanced replayability with challenges, achievements, and reference content
+
+**Feature Details:**
+- **Curse**: Optional difficulty modifier (+10-50% enemy stats) for +gold/XP rewards
+- **Screen Nuke**: "Rosary" equivalent - rare pickup or ability that clears all enemies
+- **Seeded Runs**: Shareable seeds for competitive comparison and bug reproduction
+- **Challenges**: Modified rules (no weapons, double speed, etc.) with unique rewards
+- **Bestiary**: Enemy codex with stats, lore, kill counts, first encounter tracking
+- **Achievements**: Milestone tracking (1000 kills, 30 min survival, etc.) with cosmetic rewards
+
+---
+
+### Phase 14: Accessibility (Optional)
+**Goal:** Accessibility features for broader player base
+
+| Order | Spec | Agent | Status | Dependencies |
+|-------|------|-------|--------|--------------|
+| 14.1 | rendering (Colorblind modes) | rendering | [ ] Optional | Phase 1 |
+| 14.2 | ui-system (High contrast mode) | ui-system | [ ] Optional | Phase 2 |
+| 14.3 | input (One-handed mode) | input | [ ] Optional | Phase 1 |
+| 14.4 | ui-system (Screen reader menu support) | ui-system | [ ] Optional | Phase 7 |
+| 14.5 | settings-system (Accessibility settings panel) | settings | [ ] Optional | 14.1-14.4 |
+
+**Milestone:** Game playable by players with visual or motor accessibility needs
+
+**Feature Details:**
+- **Colorblind Modes**: Deuteranopia, Protanopia, Tritanopia filters; enemy/pickup recoloring
+- **High Contrast**: Bold outlines, reduced visual noise, clearer UI elements
+- **One-Handed Mode**: Auto-move toward enemies or away from danger; simplified controls
+- **Screen Reader**: Menu navigation announcements (not gameplay - too fast)
+- **Settings Panel**: Centralized accessibility options in settings menu
+
+---
 
 ---
 
@@ -573,9 +780,9 @@ MainMenu → CharacterSelect → ArenaSelect → ModeSelect → GameplayScene
 ## Current Focus
 
 **Active Phase:** Phase 9 - Arena System
-**Active Task:** 9.1 - ArenaDefinition struct
+**Active Task:** 9.11 - HazardDefinition base
 **Assigned Agent:** arena-system
-**Progress:** Phase 9.0 complete (6/6), ready for Phase 9A
+**Progress:** Phase 9.0 complete (6/6), Phase 9A complete (4/4), Phase 9B complete (6/6), ready for Phase 9C (15 tasks incl. visuals) + 9D (8 tasks)
 
 **Phase 8 Complete (2026-01-21):**
 - All 11 Polish tasks complete including lighting (8.2/8.3)
@@ -666,17 +873,22 @@ Update ROADMAP.md status
 - [x] Phase 6.5: Zone & Ability Systems (7/7) ✅
 - [x] Phase 7: Characters & Meta (13/13) ✅
 - [x] Phase 8: Polish (11/11) ✅
-- [ ] Phase 9: Arena System (6/27) **NEXT** - Phase 9.0 Game Mode Foundation complete
-- [ ] Phase 9.25: Aimed Combat (0/4) *Optional*
+- [ ] Phase 9: Arena System (16/39) **CURRENT** - Phase 9.0 + 9A + 9B complete, 9C (15 tasks) + 9D (8 tasks) pending
+- [ ] Phase 10: Mystic Seeds Menu System (0/27) - Harvest, Gardens, Farmhands, themed UI
 - [ ] Phase 9.75: Mystic Seed Powers (0/21) - Trail passives, Haki overlays, zone abilities
-- [ ] Phase 9.5: Meta Expansion (0/10)
+- [ ] Phase 11: UI/UX Lifecycle (0/6) - Pause options, notifications, victory mode
+- [ ] Phase 12: Enemy Expansion (0/6) *Optional* - Elite prefixes, 5 new enemy types
+- [ ] Phase 13: QoL & Content Hooks (0/7) *Optional* - Curse, seeds, challenges, achievements
+- [ ] Phase 14: Accessibility (0/5) *Optional* - Colorblind, high contrast, one-handed
+- [ ] Phase 9.25: Aimed Combat (0/4) *Optional*
 
-**Total:** 122/174 tasks complete (70%) + 4 optional
+**Total:** 132/221 tasks complete (60%) + 22 optional
 
 ### Parallel Tracks
-- [ ] Track A: Prototype Assets - Sunnyside World (6/8) - A.1, A.2, A.3, A.4, A.5, A.6 complete
+- [ ] Track A: Prototype Assets - Sunnyside World (6/8) - A.1-A.6 complete
 - [x] Track B: Data-Driven Content System (16/16) - Complete
 - [x] Track C: LDtk Tilemap Integration (6/6) - Complete
+- [ ] Track D: Development Tooling (2/8) - FPS + hitbox toggles exist
 
 ---
 
@@ -758,3 +970,42 @@ Update ROADMAP.md status
 - Integrates with existing Camera2D and RenderSystem architecture
 - Tile layers render to RenderLayer.Background
 - Supports future collision extraction and entity spawn points
+
+---
+
+## Parallel Track D: Development Tooling
+
+**Goal:** Debug overlays and tooling for development, testing, and balance tuning
+
+**Status:** Partial (2/8) - FPS and hitbox toggles exist
+
+**Rationale:** Better tooling accelerates iteration on balance, helps identify performance issues, and aids bug reproduction. These run parallel to gameplay development.
+
+| Order | Task | Agent | Status | Dependencies |
+|-------|------|-------|--------|--------------|
+| D.1 | debug-overlay (Performance profiler - entity/bullet/draw counts) | debug-overlay | [ ] Pending | Phase 1 |
+| D.2 | debug-overlay (Memory usage display) | debug-overlay | [ ] Pending | D.1 |
+| D.3 | debug-overlay (Spawn zone visualization) | debug-overlay | [ ] Pending | 9.7 |
+| D.4 | debug-overlay (Flow pattern visualization) | debug-overlay | [ ] Pending | 9.9 |
+| D.5 | debug-overlay (Sector weight display) | debug-overlay | [ ] Pending | 9.6 |
+| D.6 | console-system (Balance logging commands) | console | [ ] Pending | Phase 5 |
+| D.7 | debug-system (Input replay/recording) | debug-system | [ ] Optional | Phase 1 |
+| D.8 | debug-system (Automated headless runs) | debug-system | [ ] Optional | Phase 5 |
+
+**Already Implemented:**
+- FPS counter toggle (`fps` command, `DebugFlags.ShowFPS`)
+- Hitbox visualization (`hitboxes` command, `DebugFlags.ShowHitboxes`)
+- World bounds display (`bounds` command, `DebugFlags.ShowWorldBounds`)
+- God mode, noclip, speed commands
+
+**Integration Points:**
+- `src/BeetWarriors/Debug/DebugFlags.cs` - Toggle flags
+- `src/BeetWarriors/Debug/ToggleCommands.cs` - Console commands
+- `src/BeetWarriors/Rendering/RenderSystem.cs` - Overlay rendering
+
+**D.1 Performance Profiler Details:**
+- Entity count (player, enemies, bullets, pickups, zones)
+- Active pool usage vs capacity
+- Draw calls per frame
+- Update time vs draw time breakdown
+- Toggle via `perf` console command, render in top-left corner

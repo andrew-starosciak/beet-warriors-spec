@@ -608,6 +608,253 @@ public enum HazardPlacement
 
 ---
 
+## Part 3.5: Hazard Visual Specification
+
+This section documents the visual representation approach for each hazard type, establishing a consistent visual language that allows players to quickly recognize and react to environmental elements.
+
+### Visual Language Principles
+
+#### Hazards vs Zones Distinction
+
+Environmental hazards (arena-defined) must be visually distinct from player-spawned zones to avoid confusion:
+
+| Aspect | Zones (Phase 6.5) | Hazards (Phase 9C) |
+|--------|-------------------|-------------------|
+| Origin | Player-spawned (trails, abilities) | Arena-defined (pre-placed) |
+| Lifetime | Temporary (2-10 seconds) | Persistent or cycling |
+| Visual Priority | Secondary feedback | Primary navigation |
+| Shape | Circular | Varied (irregular, rectangular) |
+
+**Key Insight**: Hazards use irregular, natural-looking shapes while player zones use clean geometric shapes. This immediate shape distinction helps players parse the battlefield at a glance.
+
+### Color Palette
+
+All hazard colors are defined with rgba values for consistent implementation:
+
+| Hazard | Primary Color | Secondary/Border | Notes |
+|--------|---------------|------------------|-------|
+| SlowPuddle | rgba(100, 150, 200, 0.4) | Darker blue-brown border | Watery, mud-like |
+| ToxicPool | rgba(50, 205, 50, 0.5) | rgba(20, 100, 20, 0.8) border | Lime green, toxic |
+| RegenZone | rgba(100, 255, 150, 0.3) | rgba(255, 215, 0, 0.2) overlay | Soft green + golden |
+| Wall | rgba(80, 80, 80, 1.0) | Dark 2px outline | Opaque stone gray |
+| FireGeyser (idle) | rgba(100, 50, 20, 0.6) | - | Dark, dormant |
+| FireGeyser (active) | rgba(255, 120, 0, 0.8) | Orange-red | Bright, dangerous |
+| Darkness | rgba(0, 0, 0, 0.7) | Fades to transparent | Fog overlay |
+
+### Per-Hazard Visual Specifications
+
+#### 1. SlowPuddle (-20% move speed)
+
+```
+Visual Properties:
+- Color: rgba(100, 150, 200, 0.4) blue/brown with darker border
+- Shape: Irregular oval (NOT a perfect circle)
+- Border: Wavy edge line, organic appearance
+- Animation: Subtle ripple animation at 0.5Hz wave frequency
+
+Rendering Notes:
+- Use noise-based edge distortion for organic shape
+- Ripple effect radiates from center outward
+- Semi-transparent to show floor beneath
+```
+
+#### 2. ToxicPool (3 DPS to player)
+
+```
+Visual Properties:
+- Color: rgba(50, 205, 50, 0.5) lime green
+- Shape: Irregular pool shape with rough edges
+- Border: Sharp edge with rgba(20, 100, 20, 0.8) darker green outline
+- Animation: Bubble particles rising (2-4 per second)
+- Warning: Red tint flash on player enter (damage feedback)
+
+Rendering Notes:
+- Bubbles spawn at random positions within pool bounds
+- Bubble size: 3-6 pixels, rise speed: 20-40 px/sec
+- Flash effect: 100ms red overlay when player first takes damage
+```
+
+#### 3. RegenZone (+5 HP/sec)
+
+```
+Visual Properties:
+- Color: rgba(100, 255, 150, 0.3) soft green base
+- Overlay: rgba(255, 215, 0, 0.2) golden shimmer
+- Shape: Soft circular glow with fading edges (NO hard border)
+- Animation: Upward golden sparkle particles
+- Indicator: Optional "+" or heart icon at center
+
+Rendering Notes:
+- Use radial gradient for soft edge falloff
+- Sparkle particles: 4-8 per second, gold colored
+- Sparkle trajectory: upward with slight random drift
+- Beneficial hazard = warm, inviting colors
+```
+
+#### 4. Wall (blocks movement)
+
+```
+Visual Properties:
+- Color: rgba(80, 80, 80, 1.0) stone gray, 100% opaque
+- Shape: Rectangular or polygonal (level-designed)
+- Border: Dark 2px outline for definition
+- Animation: None (static obstacle)
+- Shadow: Casts GI shadow for depth perception
+
+Rendering Notes:
+- Fully opaque - no transparency
+- Integrate with GI system for shadow casting
+- Shadow direction matches global light direction
+- Consider subtle texture for visual interest
+```
+
+#### 5. FireGeyser (periodic burst damage)
+
+```
+State Machine:
+idle(3-5s) -> warning(1s) -> active(2s) -> idle
+
+Visual Properties by State:
+
+IDLE STATE (3-5 seconds):
+- Color: rgba(100, 50, 20, 0.6) dark circle
+- Animation: Subtle ember particles (1-2 per second)
+- Embers: Small orange dots, slow upward drift
+
+WARNING STATE (1 second):
+- Color: Transitions to rgba(200, 100, 50, 0.8)
+- Animation: Pulsing glow (2Hz frequency)
+- Effect: Brightness oscillates, embers increase to 4-6/sec
+- Audio: Warning sound cue
+
+ACTIVE STATE (2 seconds):
+- Color: rgba(255, 120, 0, 0.8) bright orange
+- Zone: Expanded damage radius visible
+- Animation: Upward fire particle burst (20-30 particles)
+- Effect: Screen shake on eruption (camera system integration)
+
+Rendering Notes:
+- State transitions should be smooth (lerp colors)
+- Warning state is critical for player reaction time
+- Particle burst should be dramatic and visible
+```
+
+#### 6. Darkness (reduced vision)
+
+```
+Visual Properties:
+- Color: rgba(0, 0, 0, 0.7) at center
+- Effect: Fades to transparent at edges (radial gradient)
+- Shape: Large irregular area defined by arena
+
+Implementation:
+- Shader-based fog overlay affecting view
+- Integration: Dims GI ambient lighting in affected area
+- Player visibility: Reduced to ~150px radius within darkness
+- Enemies in darkness: Partially visible (silhouettes)
+
+Rendering Notes:
+- Requires shader integration with lighting system
+- Darkness zones override GI ambient in their bounds
+- Consider subtle particle dust for atmosphere
+```
+
+### Visual Hierarchy (Threat Recognition)
+
+Players should be able to instantly categorize hazards by visual intensity:
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    VISUAL HIERARCHY                              │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  HIGH CONTRAST / SOLID                                          │
+│  └── Wall (opaque, casts shadow)                                │
+│      Immediately visible, blocks path                           │
+│                                                                  │
+│  WARNING / DANGEROUS                                            │
+│  └── ToxicPool (bright green, bubbles)                         │
+│  └── FireGeyser-active (bright orange, particles)              │
+│      Demands attention, avoid or take damage                    │
+│                                                                  │
+│  UTILITY / NEUTRAL                                              │
+│  └── SlowPuddle (blue, wavy)                                   │
+│      Noticeable but not urgent                                  │
+│                                                                  │
+│  BENEFICIAL                                                      │
+│  └── RegenZone (soft glow, sparkles)                           │
+│      Inviting, warm colors indicate safety                      │
+│                                                                  │
+│  ATMOSPHERIC                                                     │
+│  └── Darkness (shader overlay)                                  │
+│      Environmental, affects visibility not health directly      │
+│                                                                  │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+### Animation & Particle Requirements
+
+| Hazard | Particle System | Frequency | Direction |
+|--------|-----------------|-----------|-----------|
+| SlowPuddle | Ripple shader | 0.5Hz | Radial outward |
+| ToxicPool | Bubble particles | 2-4/sec | Upward |
+| RegenZone | Sparkle particles | 4-8/sec | Upward with drift |
+| Wall | None | - | - |
+| FireGeyser (idle) | Ember particles | 1-2/sec | Upward slow |
+| FireGeyser (warning) | Ember particles | 4-6/sec | Upward fast |
+| FireGeyser (active) | Fire burst | 20-30 burst | Upward explosive |
+| Darkness | Dust particles | 1-2/sec | Random drift |
+
+### GI/Shadow Integration
+
+Hazards interact with the lighting system:
+
+| Hazard | GI Interaction |
+|--------|----------------|
+| Wall | Casts shadow (occluder) |
+| Darkness | Dims ambient light in bounds |
+| RegenZone | Optional subtle glow emission |
+| FireGeyser (active) | Optional point light emission |
+| Others | No GI interaction |
+
+### Implementation Class: HazardRenderer
+
+```csharp
+public class HazardRenderer
+{
+    public void Draw(SpriteBatch spriteBatch, HazardDefinition hazard, Vector2 position)
+    {
+        switch (hazard)
+        {
+            case SlowPuddleHazard slow:
+                DrawSlowPuddle(spriteBatch, slow, position);
+                break;
+            case ToxicPuddleHazard toxic:
+                DrawToxicPool(spriteBatch, toxic, position);
+                break;
+            case RegenZoneHazard regen:
+                DrawRegenZone(spriteBatch, regen, position);
+                break;
+            case WallHazard wall:
+                DrawWall(spriteBatch, wall, position);
+                break;
+            case FireGeyserHazard geyser:
+                DrawFireGeyser(spriteBatch, geyser, position);
+                break;
+        }
+    }
+
+    // Per-hazard type Draw methods with particle/animation state
+    private void DrawSlowPuddle(SpriteBatch spriteBatch, SlowPuddleHazard hazard, Vector2 position);
+    private void DrawToxicPool(SpriteBatch spriteBatch, ToxicPuddleHazard hazard, Vector2 position);
+    private void DrawRegenZone(SpriteBatch spriteBatch, RegenZoneHazard hazard, Vector2 position);
+    private void DrawWall(SpriteBatch spriteBatch, WallHazard hazard, Vector2 position);
+    private void DrawFireGeyser(SpriteBatch spriteBatch, FireGeyserHazard hazard, Vector2 position);
+}
+```
+
+---
+
 ## Part 4: Rendering & UI
 
 ### Background Rendering

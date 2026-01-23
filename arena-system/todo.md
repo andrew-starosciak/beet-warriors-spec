@@ -44,44 +44,45 @@
 
 ---
 
-### Phase 9A: Core Arena Infrastructure
+### Phase 9A: Core Arena Infrastructure [COMPLETE]
 
-#### 9.1 - ArenaDefinition Struct
-- [ ] Create `ArenaDefinition` struct with:
+#### 9.1 - ArenaDefinition Struct [COMPLETE]
+- [x] Create `ArenaDefinition` struct with:
   - Identity: Id, Name, Description
   - Spatial: MapWidth, MapHeight (default 2000×3000)
-  - Visuals: BackgroundTileset, TileSize, AmbientColor
+  - Visuals: BackgroundTilesetName, TileSize, AmbientColor
   - Spawn: SpawnZoneConfig, AllowedPatterns, SpawnOverrides
-  - Hazards: HazardDefinition[]
-  - Unlock: UnlockCondition
+  - Hazards: string[] (hazard IDs)
+  - Unlock: ArenaUnlockCondition
 
-#### 9.2 - 3 Starter Arena Definitions
-- [ ] The Garden (default)
+#### 9.2 - 3 Starter Arena Definitions [COMPLETE]
+- [x] The Garden (default)
   - 2000×3000, white ambient, no hazards
   - All flow patterns allowed
-- [ ] The Root Cellar
+- [x] The Root Cellar
   - 1800×2800, darker ambient (80%)
   - Slow puddles, +20% Tank/-20% Ranged
   - River/Pincer only (no Spiral)
-- [ ] The Compost Heap
+- [x] The Compost Heap
   - 2200×3200, greenish tint
   - Toxic puddles + regen zones
   - +30% Swarmer, +10% spawn rate
 
-#### 9.3 - Background Tiling
-- [ ] Add `DrawBackground()` method to RenderSystem
-- [ ] Implement tile rendering with camera transform
-- [ ] Calculate visible tile region from camera bounds
-- [ ] Support ambient color tinting per arena
-- [ ] Use `SamplerState.PointWrap` for efficient tiling
+#### 9.3 - Background Tiling [COMPLETE]
+- [x] Add `DrawArenaBackground()` method to RenderSystem
+- [x] Implement tile rendering with camera transform
+- [x] Calculate visible tile region from camera bounds
+- [x] Support ambient color tinting per arena
+- [x] Use `SamplerState.PointWrap` for efficient tiling
 
-#### 9.4 - Arena Selection UI
-- [ ] Create `ArenaSelectScene` (follows CharacterSelectScene pattern)
-- [ ] Display arena cards with preview images
-- [ ] Show arena name, description, hazards list
-- [ ] Display map dimensions and flow pattern indicators
-- [ ] Display unlock requirements for locked arenas
-- [ ] Integrate into Main Menu → Character Select → Arena Select flow
+#### 9.4 - Arena Selection UI [COMPLETE]
+- [x] Create `ArenaSelectScene` (follows CharacterSelectScene pattern)
+- [x] Create `ArenaCard` UI component
+- [x] Display arena cards with preview images
+- [x] Show arena name, description, hazards list
+- [x] Display map dimensions and flow pattern indicators
+- [x] Display unlock requirements for locked arenas
+- [x] Integrate into scene flow: CharacterSelect → ArenaSelect → ModeSelect → Gameplay
 
 ---
 
@@ -184,6 +185,58 @@
 - [ ] OnEnemyEnter: Same collision resolution
 - [ ] Static obstacle, blocks line of sight
 - [ ] Fixed placement only
+
+#### 9C.V - Hazard Visual Implementation
+
+##### 9C.V1 - HazardRenderer Class
+- [ ] Create `HazardRenderer` class in `src/BeetWarriors/Arena/Hazards/`
+- [ ] Add type-specific `Draw()` method dispatch
+- [ ] Integrate with RenderSystem hazard layer
+- [ ] Support animation state tracking per hazard instance
+
+##### 9C.V2 - SlowPuddle Visuals
+- [ ] Implement irregular oval shape (noise-based edge distortion)
+- [ ] Base color: rgba(100, 150, 200, 0.4) with darker border
+- [ ] Wavy edge line rendering
+- [ ] Subtle ripple animation at 0.5Hz wave frequency
+- [ ] Semi-transparent to show floor beneath
+
+##### 9C.V3 - ToxicPool Visuals
+- [ ] Implement irregular pool shape with rough edges
+- [ ] Base color: rgba(50, 205, 50, 0.5) lime green
+- [ ] Sharp border: rgba(20, 100, 20, 0.8) darker green outline
+- [ ] Bubble particle system (2-4/sec, upward, 3-6px size)
+- [ ] Red tint flash on player enter (100ms damage feedback)
+
+##### 9C.V4 - RegenZone Visuals
+- [ ] Implement soft circular glow with radial gradient falloff
+- [ ] Base color: rgba(100, 255, 150, 0.3) soft green
+- [ ] Golden overlay: rgba(255, 215, 0, 0.2) shimmer
+- [ ] Upward sparkle particles (4-8/sec, gold, drift)
+- [ ] Optional center indicator ("+" or heart icon)
+
+##### 9C.V5 - Wall Visuals
+- [ ] Implement solid rectangular/polygonal shape
+- [ ] Color: rgba(80, 80, 80, 1.0) stone gray, 100% opaque
+- [ ] Dark 2px outline border for definition
+- [ ] GI shadow casting integration (occluder)
+- [ ] Shadow direction matches global light
+
+##### 9C.V6 - FireGeyser State Machine Visuals
+- [ ] Implement 3-state visual system (idle/warning/active)
+- [ ] IDLE: rgba(100, 50, 20, 0.6), ember particles 1-2/sec
+- [ ] WARNING: Transition to rgba(200, 100, 50, 0.8), pulsing glow 2Hz, embers 4-6/sec
+- [ ] ACTIVE: rgba(255, 120, 0, 0.8), fire particle burst 20-30, expanded damage zone
+- [ ] Smooth color lerp transitions between states
+- [ ] Camera shake on eruption (coordinate with camera system)
+
+##### 9C.V7 - Darkness Shader Integration
+- [ ] Implement shader-based fog overlay
+- [ ] Base color: rgba(0, 0, 0, 0.7) center fading to transparent
+- [ ] Radial gradient edge falloff
+- [ ] GI system integration: dim ambient light in darkness bounds
+- [ ] Player visibility reduction (~150px radius in darkness)
+- [ ] Optional dust particle atmosphere (1-2/sec random drift)
 
 ---
 
